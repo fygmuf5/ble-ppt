@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLE 點名系統 總審簡報</title>
+<link rel="stylesheet" href="style.css">
+<script>window.DECK_MANUAL = true;</script>
+<script src="deck.js"></script>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ================= 封面 ================= -->
+<!-- 1 cover -->
+<section class="slide dark cover nopg" data-slide="cover" data-notes="大家好，我們的專題是「基於低功率藍牙之學生點名與定位系統」。">
+  <div class="bt"><span class="ring" style="inset:0"></span><span class="ring" style="inset:0;animation-delay:1s"></span><span class="ring" style="inset:0;animation-delay:2s"></span><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M17.71 7.71 12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"></path></svg></div>
+  <h1 class="in">基於低功率藍牙之<br>學生點名與定位系統</h1>
+  <div class="dept in" style="animation-delay:.15s">銘傳大學 資訊工程學系　專題研究總審</div>
+  <div class="meta in" style="animation-delay:.3s">
+    <div><b>指導教授</b>蕭錫渝 教授</div>
+    <div><b>組　　員</b>吳宗銘、黃裕程、呂紹揚、蕭宏均、張煜晨</div>
+  </div>
+</section>
+
+<!-- ================= 章節（右上角小房子會回到這頁） ================= -->
+<section class="slide" data-slide="agenda" data-notes="今天的報告分成四個部分：首先是 Intro，介紹研究背景與動機、目標與功能，以及相關系統比較與改良點；接著說明點名 App、伺服器和定位系統的實作；然後實際 DEMO；最後總結並說明未來規劃。接下來進入 Intro。">
+  <h1 class="t">章節</h1>
+  <div class="ag">
+    <div class="row in" data-chapters="intro"><span class="num">01</span><span class="nm">Intro</span><span class="ds">研究背景與動機、目標與功能、相關系統比較與改良點</span></div>
+    <div class="row in" style="animation-delay:.08s" data-chapters="app,server,location"><span class="num">02</span><span class="nm">系統實作</span><span class="ds subs"><button data-ch="app">點名 App</button><button data-ch="server">伺服器</button><button data-ch="location">定位系統</button></span></div>
+    <div class="row in" style="animation-delay:.16s" data-chapters="demo"><span class="num">03</span><span class="nm">DEMO</span><span class="ds">實際操作展示</span></div>
+    <div class="row in" style="animation-delay:.24s" data-chapters="summary"><span class="num">04</span><span class="nm">總結</span><span class="ds">整體系統的未來規劃</span></div>
+  </div>
+</section>
+
+<!-- 各章節會依 CHAPTERS 的順序自動載入到這裡 -->
+
+</div></div>
+
+<script>
+/* ===== 章節清單：要增減、調整順序只改這裡 =====
+   file    ：章節檔案
+   divider ：不用檔案的分隔頁（例如 DEMO） */
+const CHAPTERS = [
+  { file: 'intro.html' },
+  { file: 'app.html' },
+  { file: 'server.html' },
+  { file: 'location.html' },
+  { divider: { chapter: 'demo', num: '03', title: 'DEMO', text: '實際操作展示', notes: '接下來進行實際操作展示。' } },
+  { file: 'summary.html' },
+];
+
+(async () => {
+  const stage = document.getElementById('stage');
+  try {
+    for (const ch of CHAPTERS) {
+      if (ch.divider) {
+        const d = ch.divider;
+        const main = document.createElement('main');
+        main.className = 'chapter'; main.dataset.chapter = d.chapter;
+        main.innerHTML = `<section class="slide dark divider" data-notes="${d.notes || ''}"><div class="num in">${d.num}</div><h1 class="in">${d.title}</h1><p class="in">${d.text}</p></section>`;
+        stage.appendChild(main);
+        continue;
+      }
+      const res = await fetch(ch.file, { cache: 'no-store' });
+      if (!res.ok) throw new Error(ch.file + ' 讀取失敗（' + res.status + '）');
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      doc.querySelectorAll('head style').forEach(s => document.head.appendChild(s));
+      const main = doc.querySelector('main.chapter');
+      if (!main) throw new Error(ch.file + ' 找不到 <main class="chapter">');
+      stage.appendChild(document.adoptNode(main));
+      doc.querySelectorAll('script[data-chapter-script]').forEach(s => {
+        const n = document.createElement('script'); n.textContent = s.textContent; document.body.appendChild(n);
+      });
+    }
+  } catch (e) {
+    console.error(e);
+    const fileMode = location.protocol === 'file:';
+    document.body.insertAdjacentHTML('beforeend', `<div class="loading"><div>${fileMode
+      ? '瀏覽器不允許直接從檔案讀取其他章節。<br>請雙擊資料夾裡的 <code>start.bat</code>，或在此資料夾執行 <code>python -m http.server</code> 後開啟 <code>http://localhost:8000</code>。<br>（放上 GitHub Pages 後就不需要這一步）'
+      : '章節載入失敗：' + e.message}</div></div>`);
+    return;
+  }
+
+  // 章節頁：點擊跳到該章，並標示「目前」章節（剛從哪一章回來就標哪一章）
+  const rows = [...document.querySelectorAll('[data-slide="agenda"] .row')];
+  rows.forEach(r => r.addEventListener('click', () => Deck.goChapter(r.dataset.chapters.split(',')[0])));
+  // 系統實作底下的三個按鈕：分別跳到點名 App、伺服器、定位系統
+  const subs = [...document.querySelectorAll('[data-slide="agenda"] .subs button')];
+  subs.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); Deck.goChapter(b.dataset.ch); }));
+  Deck.onEnter('agenda', () => {
+    const last = Deck.lastChapter;
+    let hit = rows.find(r => last && r.dataset.chapters.split(',').includes(last)) || rows[0];
+    rows.forEach(r => {
+      r.classList.toggle('cur', r === hit);
+      r.querySelector('.tag')?.remove();
+      if (r === hit) r.insertAdjacentHTML('beforeend', '<span class="tag">目前</span>');
+    });
+    subs.forEach(b => b.classList.toggle('cur', b.dataset.ch === last));
+  });
+
+  Deck.init();
+})();
+</script>
+</body>
+</html>

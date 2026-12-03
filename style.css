@@ -1,0 +1,91 @@
+/* =========================================================
+   style.css — 共用風格（顏色、字型、版面、共用元件）
+   各章節專屬的樣式請寫在自己章節檔的 <style> 內，
+   並在選擇器前加上自己的章節 class（例如 .ch-intro），避免互相影響。
+   ========================================================= */
+:root{
+  --navy:#14213D; --ink:#1B2232; --blue:#1F6FEB; --teal:#16B8C4; --amber:#F2A33A;
+  --red:#E5484D; --slate:#5B6B82; --green:#2DA44E; --tint:#EEF3F8; --tint2:#E3EEFD; --white:#fff;
+  --font:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0B1222;font-family:var(--font);color:var(--ink);overflow:hidden}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--white);padding:44px 64px 60px;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+.slide.active{opacity:1;visibility:visible}
+.slide.dark{background:var(--navy);color:var(--white)}
+h1.t{font-size:38px;font-weight:700;color:var(--navy);letter-spacing:.5px;margin-bottom:10px}
+.sub{font-size:19px;color:var(--slate);margin-bottom:26px}
+.foot{position:absolute;left:64px;bottom:22px;font-size:13px;color:var(--slate)}
+.pg{position:absolute;right:64px;bottom:22px;font-size:13px;color:var(--slate)}
+.ic{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;flex:none}
+.ic svg{width:55%;height:55%}
+.card{background:var(--tint);border-radius:16px}
+button{font-family:inherit;cursor:pointer}
+.btn{border:none;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:700;background:var(--tint);color:var(--navy);transition:background .2s,color .2s}
+.btn:hover{background:#dde6f1}
+.btn.on{background:var(--navy);color:#fff}
+.btn svg{width:20px;height:20px;vertical-align:-4px}
+.btn.icon{padding:10px 12px;line-height:0}
+.hint{font-size:14px;color:var(--slate)}
+
+/* entrance stagger */
+.slide .in{opacity:0;transform:translateY(14px)}
+.slide.active .in{animation:rise .5s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* --- cover --- */
+.cover h1{font-size:56px;line-height:1.3;font-weight:700;margin-top:150px}
+.cover .dept{font-size:24px;color:var(--teal);margin-top:18px}
+.cover .meta{margin-top:56px;font-size:21px;line-height:1.9}
+.cover .meta b{color:var(--teal);display:inline-block;width:110px}
+.cover .bt{position:absolute;right:110px;top:70px;width:130px;height:130px;color:var(--teal)}
+.cover .bt svg{width:100%;height:100%}
+.ring{position:absolute;border:2px solid var(--teal);border-radius:50%;opacity:0;animation:ring 3s ease-out infinite}
+@keyframes ring{0%{transform:scale(.3);opacity:.7}100%{transform:scale(2.2);opacity:0}}
+
+/* --- agenda --- */
+.ag{display:flex;flex-direction:column;gap:16px;margin-top:30px}
+.ag .row{display:flex;align-items:center;height:92px;border-radius:14px;background:var(--tint);padding:0 30px;gap:30px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.ag .row:hover{transform:translateX(6px);box-shadow:0 6px 18px rgba(20,33,61,.12)}
+.ag .num{font-size:34px;font-weight:700;color:var(--slate);width:60px}
+.ag .nm{font-size:26px;font-weight:700;color:var(--navy);width:150px}
+.ag .ds{font-size:18px;flex:1}
+.ag .row.cur{background:var(--navy);color:#fff}
+.ag .row.cur .num{color:var(--teal)} .ag .row.cur .nm{color:#fff} .ag .row.cur .ds{color:#D5DEEA}
+.ag .subs{display:flex;gap:12px}
+.ag .subs button{border:none;border-radius:999px;padding:9px 20px;font-size:17px;font-weight:700;background:#fff;color:var(--navy);cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.ag .subs button:hover{background:var(--navy);color:#fff;transform:translateY(-2px)}
+.ag .row.cur .subs button{background:rgba(255,255,255,.14);color:#fff}
+.ag .row.cur .subs button:hover{background:rgba(255,255,255,.28)}
+.ag .subs button.cur,.ag .row.cur .subs button.cur{background:var(--teal);color:var(--navy)}
+.tag{background:var(--teal);color:var(--navy);font-weight:700;font-size:15px;border-radius:999px;padding:6px 16px}
+
+/* --- deck 介面（deck.js 產生） --- */
+#deck-bar{position:fixed;left:0;top:0;height:4px;background:var(--teal);transition:width .35s;z-index:5}
+#deck-nav{position:fixed;right:18px;bottom:16px;display:flex;gap:8px;z-index:6;opacity:.25;transition:opacity .3s}
+#deck-nav:hover{opacity:1}
+#deck-nav button{width:42px;height:42px;border:none;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center}
+#deck-nav button svg{width:24px;height:24px}
+#deck-nav button:hover{background:rgba(255,255,255,.25)}
+#deck-notes{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(140%);width:min(900px,92vw);background:rgba(15,23,42,.94);color:#E8EEF6;border-radius:14px;padding:18px 22px;font-size:17px;line-height:1.7;z-index:7;transition:transform .3s}
+#deck-notes.show{transform:translateX(-50%)}
+#deck-notes b{color:var(--teal);font-size:13px;letter-spacing:1px;display:block;margin-bottom:4px}
+#deck-home{position:absolute;top:34px;right:40px;width:50px;height:50px;border-radius:50%;border:none;background:var(--tint);color:var(--navy);z-index:4;display:flex;align-items:center;justify-content:center;transition:opacity .3s,background .2s}
+#deck-home:hover{background:#dde6f1}
+#deck-home svg{width:26px;height:26px}
+#deck-home.hide{opacity:0;pointer-events:none}
+#deck-help{position:fixed;left:16px;bottom:14px;color:rgba(255,255,255,.35);font-size:13px;z-index:6}
+
+/* --- 章節分隔頁（如 DEMO） --- */
+.divider{display:flex;flex-direction:column;justify-content:center}
+.divider .num{font-size:28px;font-weight:700;color:var(--teal);letter-spacing:2px}
+.divider h1{font-size:64px;margin-top:10px}
+.divider p{font-size:22px;color:#B8C4D6;margin-top:16px}
+
+/* --- 待補章節 --- */
+.todo{margin-top:40px;border:2px dashed #C9D3E0;border-radius:18px;padding:40px;font-size:20px;color:var(--slate);line-height:1.8}
+.todo b{color:var(--navy)}
+.loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#C9D4E3;font-size:20px;line-height:1.8;text-align:center;padding:40px}
+.loading code{background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px}

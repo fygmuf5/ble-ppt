@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro - BLE 點名系統</title>
+<!-- 單獨打開本檔可預覽本章；正式報告請開 index.html -->
+<link rel="stylesheet" href="style.css">
+<script src="deck.js"></script>
+<style>
+/* 本章專屬樣式：選擇器一律以 .ch-intro 開頭 */
+/* --- 3 cards --- */
+.ch-intro .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.ch-intro .three .card{padding:34px 30px;height:430px;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.ch-intro .three .card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(20,33,61,.13)}
+.ch-intro .three h3{font-size:28px;color:var(--navy);margin:30px 0 14px}
+.ch-intro .three p{font-size:19px;line-height:1.65}
+.ch-intro .three .ex{margin-top:20px;font-size:16px;color:var(--slate);line-height:1.6;max-height:0;overflow:hidden;transition:max-height .4s}
+.ch-intro .three .card.open .ex{max-height:200px}
+
+/* --- GPS demo --- */
+.ch-intro .gps{display:grid;grid-template-columns:400px 1fr;gap:34px;margin-top:6px}
+.ch-intro .gps .side{display:flex;flex-direction:column;gap:18px}
+.ch-intro .gps .opt{text-align:left;border:2px solid transparent;border-radius:16px;background:var(--tint);padding:22px;display:flex;gap:18px;align-items:flex-start;transition:border-color .2s,background .2s}
+.ch-intro .gps .opt.on{border-color:var(--navy);background:#fff;box-shadow:0 8px 22px rgba(20,33,61,.1)}
+.ch-intro .gps .opt h3{font-size:22px;color:var(--navy);margin-bottom:8px}
+.ch-intro .gps .opt p{font-size:16px;line-height:1.6;color:var(--ink)}
+.ch-intro .map{position:relative;height:480px;border-radius:18px;background:#F6F8FB;overflow:hidden;border:1px solid #DCE3EC}
+.ch-intro .room{position:absolute;border:3px solid var(--navy);border-radius:8px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:700;color:var(--navy);font-size:17px}
+.ch-intro .room.other{border-color:#A9B4C4;color:#8592A6;border-style:dashed}
+.ch-intro .dorm{position:absolute;right:28px;bottom:26px;width:150px;height:110px;border-radius:10px;background:#FFF3E0;border:2px solid var(--amber);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#A86512;font-weight:700;font-size:16px;gap:4px}
+.ch-intro .dorm svg{width:30px;height:30px}
+.ch-intro .dot{position:absolute;width:20px;height:20px;border-radius:50%;margin:-10px 0 0 -10px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left 1.2s cubic-bezier(.6,0,.3,1),top 1.2s cubic-bezier(.6,0,.3,1)}
+.ch-intro .est{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px dashed currentColor;background:color-mix(in srgb,currentColor 12%,transparent);transition:left .9s ease,top .9s ease}
+.ch-intro .badge{position:absolute;padding:6px 12px;border-radius:10px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap;opacity:0;transition:opacity .4s}
+.ch-intro .badge.show{opacity:1}
+.ch-intro .legend{position:absolute;left:20px;bottom:16px;font-size:14px;color:var(--slate);display:flex;gap:18px}
+.ch-intro .legend span{display:inline-flex;align-items:center;gap:6px}
+.ch-intro .legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* --- BLE goal --- */
+.ch-intro .goal{display:grid;grid-template-columns:420px 1fr;gap:36px}
+.ch-intro .goal .panel{background:var(--navy);color:#fff;border-radius:18px;padding:34px;height:540px;display:flex;flex-direction:column}
+.ch-intro .goal .panel .big{font-size:27px;font-weight:700;line-height:1.55;margin-top:30px}
+.ch-intro .goal .panel .small{font-size:18px;color:#B8DDE3;margin-top:auto;line-height:1.6}
+.ch-intro .goal .panel .why{margin-top:28px;display:flex;flex-direction:column;gap:18px}
+.ch-intro .goal .why>div{display:flex;gap:14px;align-items:flex-start}
+.ch-intro .goal .why h4{font-size:19px;margin-bottom:4px}
+.ch-intro .goal .why p{font-size:15px;color:#C9D4E3;line-height:1.55}
+.ch-intro .sim{display:flex;flex-direction:column;gap:14px}
+.ch-intro .sim .ctrl{display:flex;gap:12px;align-items:center}
+.ch-intro #intro-blesvg{width:100%;height:400px;border-radius:18px;background:#F6F8FB;border:1px solid #DCE3EC}
+.ch-intro .lg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--ink)}
+.ch-intro .lg span{display:inline-flex;align-items:center;gap:7px}
+.ch-intro .lg i{width:14px;height:14px;border-radius:50%;display:inline-block;box-sizing:border-box}
+.ch-intro .sim .msg{font-size:18px;font-weight:700;color:var(--blue);min-height:28px}
+
+/* --- 4 features --- */
+.ch-intro .feat{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ch-intro .feat .card{padding:28px;display:flex;gap:22px;height:230px;cursor:pointer;transition:background .25s,transform .25s;position:relative}
+.ch-intro .feat .card:hover{transform:translateY(-4px)}
+.ch-intro .feat h3{font-size:24px;color:var(--navy);margin-bottom:10px}
+.ch-intro .feat p{font-size:17px;line-height:1.65}
+.ch-intro .feat .more{font-size:15px;color:var(--slate);line-height:1.6;margin-top:10px;opacity:0;transition:opacity .3s}
+.ch-intro .feat .card.open{background:#fff;box-shadow:0 10px 26px rgba(20,33,61,.13)}
+.ch-intro .feat .card.open .more{opacity:1}
+.ch-intro .addon{position:absolute;top:18px;right:20px;font-size:13px;font-weight:700;color:var(--teal);border:1.5px solid var(--teal);border-radius:999px;padding:2px 10px}
+
+/* --- related --- */
+.ch-intro .rel{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ch-intro .rel .card{padding:30px;height:530px;display:flex;flex-direction:column}
+.ch-intro .rel .hd{display:flex;gap:18px;align-items:center}
+.ch-intro .rel h3{font-size:25px;color:var(--navy)}
+.ch-intro .rel .how{font-size:18px;color:var(--slate);margin:22px 0;line-height:1.6}
+.ch-intro .rel .cons{list-style:none;display:flex;flex-direction:column;gap:12px}
+.ch-intro .rel .cons li{font-size:18px;background:#fff;border-radius:12px;padding:14px 18px;display:flex;gap:12px;align-items:center;opacity:0;transform:translateX(-10px);transition:opacity .35s,transform .35s}
+.ch-intro .rel .cons.show li{opacity:1;transform:none}
+.ch-intro .rel .cons li svg{width:22px;height:22px;color:var(--red);flex:none}
+.ch-intro .rel .btn{margin-top:auto;align-self:flex-start}
+
+/* --- table --- */
+.ch-intro table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:16px;margin-top:6px}
+.ch-intro .cmp th{background:var(--navy);color:#fff;font-size:18px;padding:14px;text-align:left;cursor:pointer;transition:background .2s}
+.ch-intro .cmp th:first-child{border-top-left-radius:12px;cursor:default} .ch-intro .cmp th:last-child{border-top-right-radius:12px}
+.ch-intro .cmp th:not(:first-child):hover{background:#22345c}
+.ch-intro .cmp td{padding:14px;border-bottom:1px solid #DCE3EC;line-height:1.55;vertical-align:top;transition:background .25s,opacity .25s}
+.ch-intro .cmp td:first-child{font-weight:700;color:var(--navy);width:110px;background:var(--tint)}
+.ch-intro .cmp .hl{background:var(--tint2)}
+.ch-intro .cmp.focus td.dim{opacity:.35}
+.ch-intro .cmp .neg{color:#B3262B}
+
+/* --- improvements --- */
+.ch-intro .imp{display:grid;grid-template-columns:520px 1fr;gap:34px}
+.ch-intro .imp .list{display:flex;flex-direction:column;gap:14px}
+.ch-intro .imp .it{display:flex;gap:18px;align-items:center;padding:16px 20px;border-radius:16px;background:transparent;border:2px solid transparent;text-align:left;transition:background .2s,border-color .2s}
+.ch-intro .imp .it:hover{background:var(--tint)}
+.ch-intro .imp .it.on{background:#fff;border-color:var(--navy);box-shadow:0 8px 22px rgba(20,33,61,.1)}
+.ch-intro .imp .it h3{font-size:22px;color:var(--navy);margin-bottom:4px}
+.ch-intro .imp .it p{font-size:15px;color:var(--ink);line-height:1.5}
+.ch-intro .imp .det{background:var(--tint);border-radius:18px;padding:34px;height:540px;display:flex;flex-direction:column}
+.ch-intro .imp .det .lbl{font-size:15px;font-weight:700;color:var(--slate);letter-spacing:1px}
+.ch-intro .imp .det .prob{font-size:22px;font-weight:700;color:var(--red);margin:6px 0 16px}
+.ch-intro .imp .det .sol{font-size:17px;line-height:1.65}
+.ch-intro .imp .demo{margin-top:auto;position:relative;background:#fff;border-radius:14px}
+.ch-intro .imp .demo svg{display:block;width:100%;height:auto}
+.ch-intro #intro-impReplay{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;background:var(--tint);color:var(--navy);display:flex;align-items:center;justify-content:center}
+.ch-intro #intro-impReplay svg{width:20px;height:20px}
+.ch-intro #intro-impReplay:hover{background:#dde6f1}
+
+/* --- components --- */
+.ch-intro .comp{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-items:stretch;margin-top:36px}
+.ch-intro .comp .card{padding:32px 24px;text-align:center;height:330px;cursor:pointer;transition:transform .25s,background .25s,box-shadow .25s}
+.ch-intro .comp .card:hover,.ch-intro .comp .card.on{transform:translateY(-6px);background:#fff;box-shadow:0 12px 28px rgba(20,33,61,.13)}
+.ch-intro .comp h3{font-size:28px;color:var(--navy);margin:22px 0 12px}
+.ch-intro .comp p{font-size:17px;line-height:1.6}
+.ch-intro .comp + .note{margin-top:34px;font-size:18px;color:var(--slate);line-height:1.6}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<main class="chapter ch-intro" data-chapter="intro" data-label="Intro｜研究背景與動機">
+
+<!-- traditional -->
+<section class="slide" data-notes="目前大多數學校都需要記錄學生出席，但很多課堂還是用唱名或紙本簽到。這樣做有三個問題：第一是花時間，壓縮教學進度；第二是容易有人為誤差，紙本容易遺漏；第三是很難杜絕代簽，出席資料不真實。">
+  <h1 class="t">傳統點名：耗時、易出錯、難防代簽</h1>
+  <div class="sub">多數教學現場仍以「逐一唱名」或「傳紙本簽到表」記錄出席　<span class="hint">（點卡片看說明）</span></div>
+  <div class="three">
+    <div class="card in" data-toggle><span class="ic" style="width:78px;height:78px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M9 1h6v2H9zM19.03 7.39l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 0 0-9 9c0 4.97 4.02 9 9 9a8.994 8.994 0 0 0 7.03-14.61M13 14h-2V8h2z"></path></svg></span><h3>時間成本高</h3><p>逐一點名壓縮教學時間，班級人數越多越明顯</p><div class="ex">每堂課都要重複一次，累積下來佔用可觀的上課時間。</div></div>
+    <div class="card in" style="animation-delay:.1s" data-toggle><span class="ic" style="width:78px;height:78px;background:var(--amber)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2M12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8"></path></svg></span><h3>人為誤差</h3><p>紙本紀錄容易遺漏、誤勾，事後也難以追查</p><div class="ex">簽到表遺失或字跡難辨時，出缺席紀錄就無從確認。</div></div>
+    <div class="card in" style="animation-delay:.2s" data-toggle><span class="ic" style="width:78px;height:78px;background:var(--red)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M16.5 13c-1.2 0-3.07.34-4.5 1-1.43-.67-3.3-1-4.5-1C5.33 13 1 14.08 1 16.25V19h22v-2.75c0-2.17-4.33-3.25-6.5-3.25m-4 4.5h-10v-1.25c0-.54 2.56-1.75 5-1.75s5 1.21 5 1.75zm9 0H14v-1.25c0-.46-.2-.86-.52-1.22.88-.3 1.96-.53 3.02-.53 2.44 0 5 1.21 5 1.75zM7.5 12c1.93 0 3.5-1.57 3.5-3.5S9.43 5 7.5 5 4 6.57 4 8.5 5.57 12 7.5 12m0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m9 5.5c1.93 0 3.5-1.57 3.5-3.5S18.43 5 16.5 5 13 6.57 13 8.5s1.57 3.5 3.5 3.5m0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2"></path></svg></span><h3>難防代簽</h3><p>同學可代為應答或代簽名，出席數據失真</p><div class="ex">教師難以逐一核對每位學生的身分，出席資料的真實性受損。</div></div>
+  </div>
+  </section>
+
+<!-- GPS -->
+<section class="slide" data-slide="intro-gps" data-notes="為了解決傳統點名的問題，出現了很多數位點名系統，例如 Zuvio 是用手機 GPS 來簽到。但 GPS 在室內訊號會被建築物遮蔽，定位會飄移；而且 GPS 很容易被軟體偽造，學生裝個 Fake GPS 就能在宿舍簽到。">
+  <h1 class="t">數位點名普及，但 GPS 定位在教室內不可靠</h1>
+  <div class="sub">許多數位點名工具（如 Zuvio）以手機 GPS 判斷學生是否在教室，仍有兩個根本問題：</div>
+  <div class="gps">
+    <div class="side">
+      <button class="opt on" data-gps="drift"><span class="ic" style="width:60px;height:60px;background:var(--amber)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M20.94 11A8.994 8.994 0 0 0 13 3.06V1h-2v2.06c-1.13.12-2.19.46-3.16.97l1.5 1.5A6.995 6.995 0 0 1 19 12c0 .94-.19 1.84-.52 2.65l1.5 1.5c.5-.96.84-2.02.97-3.15H23v-2zM3 4.27l2.04 2.04A8.9 8.9 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06c1.77-.2 3.38-.91 4.69-1.98L19.73 21 21 19.73 4.27 3zm13.27 13.27a6.995 6.995 0 0 1-9.81-9.81z"></path></svg></span><div><h3>定位精準度不足</h3><p>GPS 訊號在室內易受建築物遮蔽，定位飄移：人在教室卻簽不到，隔壁教室反而誤簽。</p></div></button>
+      <button class="opt" data-gps="spoof"><span class="ic" style="width:60px;height:60px;background:var(--red)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0zm11.75 11.47-.11-.11z"></path><path d="M12 6.5A2.5 2.5 0 0 1 14.5 9c0 .74-.33 1.39-.83 1.85l3.63 3.63c.98-1.86 1.7-3.8 1.7-5.48 0-3.87-3.13-7-7-7a7 7 0 0 0-5.04 2.15l3.19 3.19c.46-.52 1.11-.84 1.85-.84m4.37 9.6-4.63-4.63-.11-.11L3.27 3 2 4.27l3.18 3.18C5.07 7.95 5 8.47 5 9c0 5.25 7 13 7 13s1.67-1.85 3.38-4.35L18.73 21 20 19.73z"></path></svg></span><div><h3>GPS 偽造（Spoofing）</h3><p>安裝 Fake GPS 等 App 即可修改位置，在宿舍甚至校外就能完成遠端簽到。</p></div></button>
+      <div class="hint">點左側選項播放示意動畫</div>
+    </div>
+    <div class="map" id="intro-gpsmap">
+      <div class="room" style="left:40px;top:40px;width:330px;height:250px">上課教室（簽到範圍）</div>
+      <div class="room other" style="left:400px;top:40px;width:260px;height:250px">隔壁教室</div>
+      <div class="dorm" id="intro-dorm"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>宿舍</div>
+      <div class="est" id="intro-estA" style="color:var(--blue);left:300px;top:160px"></div>
+      <div class="est" id="intro-estB" style="color:var(--slate);left:450px;top:170px"></div>
+      <div class="dot" id="intro-dotA" style="background:var(--blue);left:300px;top:160px"></div>
+      <div class="dot" id="intro-dotB" style="background:var(--slate);left:450px;top:170px"></div>
+      <div class="dot" id="intro-dotC" style="background:var(--red);left:680px;top:400px;opacity:0"></div>
+      <div class="badge" id="intro-bA" style="background:var(--red)"></div>
+      <div class="badge" id="intro-bB" style="background:var(--amber)"></div>
+      <div class="badge" id="intro-bC" style="background:var(--red)"></div>
+      <div class="legend"><span><i style="border:2px dashed var(--slate)"></i>GPS 估計範圍</span><span><i style="background:var(--blue)"></i>學生實際位置</span></div>
+    </div>
+  </div>
+  </section>
+
+<!-- goal -->
+<section class="slide" data-slide="intro-ble" data-notes="我們的目標是用低功率藍牙 BLE 取代 GPS。藍牙訊號範圍有限，學生要真的在教室裡，老師的手機才收得到。另外，一支手機能同時維持的藍牙連線數量有限，而大學課堂人數多、全班會在同一時間簽到，所以我們不建立連線，而是讓學生端用 BLE 廣播單向送出簽到封包，由教師端掃描接收，簽到人數就不受連線數量限制。">
+  <h1 class="t">研究目標：用藍牙廣播取代 GPS 完成課堂點名</h1>
+  <div class="goal" style="margin-top:22px">
+    <div class="panel in">
+      <span class="ic" style="width:68px;height:68px;background:var(--teal)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="m14.24 12.01 2.32 2.32c.28-.72.44-1.51.44-2.33s-.16-1.59-.43-2.31zm5.29-5.3-1.26 1.26c.63 1.21.98 2.57.98 4.02s-.36 2.82-.98 4.02l1.2 1.2a9.94 9.94 0 0 0 1.54-5.31c-.01-1.89-.55-3.67-1.48-5.19m-3.82 1L10 2H9v7.59L4.41 5 3 6.41 8.59 12 3 17.59 4.41 19 9 14.41V22h1l5.71-5.71-4.3-4.29zM11 5.83l1.88 1.88L11 9.59zm1.88 10.46L11 18.17v-3.76z"></path></svg></span>
+      <div class="big">學生必須「人在教室」，手機發出的藍牙訊號才會被老師的手機收到</div>
+      <div class="why">
+        <div><span class="ic" style="width:42px;height:42px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1M8 13h8v-2H8zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5"></path></svg></span><div><h4>連線數量有限</h4><p>一支手機能同時維持的藍牙連線不多，無法逐一連上全班學生</p></div></div>
+        <div><span class="ic" style="width:42px;height:42px;background:var(--amber)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91M4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29M20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3"></path></svg></span><div><h4>全班要同時簽到</h4><p>大學課堂人數多，所有學生會在同一段時間內簽到</p></div></div>
+      </div>
+      <div class="small">以實體訊號範圍取代可被偽造的 GPS 座標</div>
+    </div>
+    <div class="sim">
+      <div class="ctrl"><button class="btn on" data-mode="conn">藍牙連線</button><button class="btn" data-mode="adv">BLE 廣播</button><button class="btn icon" data-replay title="重播"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"></path></svg></button><span class="hint">切換兩種方式比較</span></div>
+      <svg id="intro-blesvg" viewBox="0 0 760 440"></svg>
+      <div class="lg" id="intro-blelg"></div>
+      <div class="msg" id="intro-blemsg"></div>
+    </div>
+  </div>
+  </section>
+
+<!-- features -->
+<section class="slide" data-notes="系統有四大功能：第一，Android App 分學生端和教師端；第二，用 OTP 加 XOR 混淆的動態防代簽機制，每次點名都換新的遮罩和密碼；第三，用樹莓派收集訊號強度，以三邊量測做室內定位並畫成熱力圖，這是附加功能，和點名獨立運作；第四，後端用 Node.js 和 MySQL 儲存帳號、課表、修課名單與出席紀錄。各部分細節會由後面的組員說明。">
+  <h1 class="t">系統四大功能</h1>
+  <div class="sub"><span class="hint">點卡片看補充說明</span></div>
+  <div class="feat">
+    <div class="card in" data-toggle><span class="ic" style="width:70px;height:70px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3m-2 20h-4v-1h4zm3.25-3H6.75V4h10.5z"></path></svg></span><div><h3>雙角色 Android App</h3><p>學生端一鍵簽到；教師端掃描比對、出席勾選與人工補點，不必掃碼或輸入簽到碼</p><div class="more">同一款 App，登入後依學校信箱網域區分學生或教師介面。</div></div></div>
+    <div class="card in" style="animation-delay:.08s" data-toggle><span class="ic" style="width:70px;height:70px;background:var(--red)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2"></path></svg></span><div><h3>動態防代簽（OTP + XOR）</h3><p>每次點名重新產生 XOR 混淆遮罩與每位學生的一次性密碼，點名結束即銷毀</p><div class="more">只有修課名單內的學生才能取得 OTP；學號不以明文出現在廣播封包中。</div></div></div>
+    <div class="card in" style="animation-delay:.16s" data-toggle><span class="addon">附加功能</span><span class="ic" style="width:70px;height:70px;background:var(--teal)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="m20.5 3-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5M15 19l-6-2.11V5l6 2.11z"></path></svg></span><div><h3>室內定位與熱力圖</h3><p>Raspberry Pi 收集 RSSI，以三邊量測估算座標，教師端顯示教室熱力圖</p><div class="more">與藍牙點名各自獨立運作，不使用定位也不影響點名流程。</div></div></div>
+    <div class="card in" style="animation-delay:.24s" data-toggle><span class="ic" style="width:70px;height:70px;background:var(--green)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M2 20h20v-4H2zm2-3h2v2H4zM2 4v4h20V4zm4 3H4V5h2zm-4 7h20v-4H2zm2-3h2v2H4z"></path></svg></span><div><h3>後端資料庫同步</h3><p>Node.js RESTful API + MySQL 儲存帳號、課表、修課名單與出席紀錄</p><div class="more">App 與伺服器以 HTTPS 傳送 JSON 格式資料。</div></div></div>
+  </div>
+  </section>
+
+<!-- related -->
+<section class="slide" data-notes="我們參考了兩個現有系統。Zuvio 用 GPS 加簽到碼，缺點是 GPS 可以偽造、室內不穩，簽到碼也可以傳到群組。銘傳的 QR Code 點名系統用每幾秒更新的動態 QR Code，並直接連動學校資訊系統，但仍可以截圖轉傳、借帳號代簽，部分手機相機也辨識不清楚。">
+  <h1 class="t">相關系統：Zuvio 與銘傳 QR Code 點名</h1>
+  <div class="rel" style="margin-top:24px">
+    <div class="card in"><div class="hd"><span class="ic" style="width:66px;height:66px;background:var(--amber)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4m8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7"></path></svg></span><h3>Zuvio 校園即時互動系統</h3></div>
+      <div class="how">GPS 定位 + 3～4 位數隨機簽到碼；整合抽籤、測驗等課堂互動</div>
+      <ul class="cons"><li><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z"></path></svg>GPS 可被 Fake GPS 偽造</li><li><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z"></path></svg>室內 GPS 不穩，在場卻簽不到</li><li><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z"></path></svg>簽到碼可傳到群組讓遠端輸入</li></ul>
+      <button class="btn" data-cons>顯示缺點</button></div>
+    <div class="card in" style="animation-delay:.1s"><div class="hd"><span class="ic" style="width:66px;height:66px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M15 21h-2v-2h2zm-2-7h-2v5h2zm8-2h-2v4h2zm-2-2h-2v2h2zM7 12H5v2h2zm-2-2H3v2h2zm7-5h2V3h-2zm-7.5-.5v3h3v-3zM9 9H3V3h6zm-4.5 7.5v3h3v-3zM9 21H3v-6h6zm7.5-16.5v3h3v-3zM21 9h-6V3h6zm-2 10v-3h-4v2h2v3h4v-2zm-2-7h-4v2h4zm-4-2H7v2h2v2h2v-2h2zm1-1V7h-2V5h-2v4zM6.75 5.25h-1.5v1.5h1.5zm0 12h-1.5v1.5h1.5zm12-12h-1.5v1.5h1.5z"></path></svg></span><h3>銘傳 QR Code 點名系統</h3></div>
+      <div class="how">投影動態 QR Code，每數秒更新；結果即時寫入學校資訊系統</div>
+      <ul class="cons"><li><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z"></path></svg>更新前截圖即可轉傳給他人</li><li><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z"></path></svg>借用同學帳號即可代簽</li><li><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z"></path></svg>部分手機相機辨識不清，拉長點名時間</li></ul>
+      <button class="btn" data-cons>顯示缺點</button></div>
+  </div>
+  </section>
+
+<!-- table -->
+<section class="slide" data-notes="這張表整理三個系統的比較。我們的系統學生只要按一下簽到，不用掃碼或輸入；防弊上可以擋掉 GPS 偽造、截圖轉傳和側錄重送。不過我們也誠實列出限制：如果每間教室都部署樹莓派成本較高，學生直接把手機交給別人、或有技術能力的人取得 OTP 後代為廣播，目前仍無法防範。">
+  <h1 class="t">三種點名系統比較</h1>
+  <div class="sub"><span class="hint">點欄位標題可聚焦該系統，再點一次取消</span></div>
+  <table class="cmp in" id="intro-cmp">
+    <thead><tr><th></th><th data-col="1">Zuvio</th><th data-col="2">銘傳 QR Code 點名</th><th data-col="3">本系統（藍牙點名定位）</th></tr></thead>
+    <tbody>
+      <tr><td>核心技術</td><td>GPS 經緯度比對＋隨機簽到碼</td><td>動態 QR Code＋內嵌瀏覽器操作學校資訊系統</td><td class="hl">BLE 廣播＋OTP/XOR＋RSSI 定位</td></tr>
+      <tr><td>學生操作</td><td>開 App、輸入數字、回傳位置</td><td>掃描 QR Code</td><td class="hl">按下簽到按鈕，廣播藍牙訊號</td></tr>
+      <tr><td>優點</td><td>成本低、跨校通用、整合課堂互動</td><td>自動寫入學校資訊系統記錄出缺席</td><td class="hl">節省課時、操作簡單、防止一般學生輕易代簽</td></tr>
+      <tr><td>缺點</td><td class="neg">GPS 偽造；簽到碼可傳群組遠端輸入</td><td class="neg">截圖轉發；借帳號代簽；相機辨識困難</td><td class="hl neg">全校部署樹莓派成本高；手機直接交給他人仍無法防範；具技術能力者仍可能代為廣播</td></tr>
+    </tbody>
+  </table>
+  </section>
+
+<!-- improvements -->
+<section class="slide" data-slide="intro-imp" data-notes="總結我們相對於現有系統的改良：第一，不依賴 GPS，用藍牙訊號範圍判斷；第二，每次點名都換新的 OTP 和混淆遮罩，截圖或側錄的封包沒辦法重用；第三，帳號限學校信箱註冊，並綁定手機的 Android ID，防止借帳號；第四，學生只要一鍵簽到。">
+  <h1 class="t">本系統的改良點</h1>
+  <div class="imp" style="margin-top:22px">
+    <div class="list">
+      <button class="it on" data-imp="0"><span class="ic" style="width:58px;height:58px;background:var(--teal)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12s.45 2.1 1.17 2.83zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12s-.45 2.1-1.17 2.83zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42A7.94 7.94 0 0 1 20 12M6.35 6.35 4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65"></path></svg></span><div><h3>不依賴 GPS</h3><p>以藍牙實體訊號範圍判定在場</p></div></button>
+      <button class="it" data-imp="1"><span class="ic" style="width:58px;height:58px;background:var(--red)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8m0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4z"></path></svg></span><div><h3>每次點名更換 OTP</h3><p>混淆遮罩與 OTP 用完即銷毀</p></div></button>
+      <button class="it" data-imp="2"><span class="ic" style="width:58px;height:58px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M19 1H9c-1.1 0-2 .9-2 2v3h2V4h10v16H9v-2H7v3c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2m-8.2 10V9.5C10.8 8.1 9.4 7 8 7S5.2 8.1 5.2 9.5V11c-.6 0-1.2.6-1.2 1.2v3.5c0 .7.6 1.3 1.2 1.3h5.5c.7 0 1.3-.6 1.3-1.2v-3.5c0-.7-.6-1.3-1.2-1.3m-1.3 0h-3V9.5c0-.8.7-1.3 1.5-1.3s1.5.5 1.5 1.3z"></path></svg></span><div><h3>帳號綁定裝置</h3><p>學校信箱註冊＋比對 Android ID</p></div></button>
+      <button class="it" data-imp="3"><span class="ic" style="width:58px;height:58px;background:var(--green)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74m9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74c-3.6-.76-3.54-.75-3.67-.75-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38"></path></svg></span><div><h3>一鍵簽到</h3><p>不需掃碼、不需輸入簽到碼</p></div></button>
+    </div>
+    <div class="det">
+      <div class="lbl">對應的問題</div>
+      <div class="prob" id="intro-impProb"></div>
+      <div class="lbl">本系統做法</div>
+      <div class="sol" id="intro-impSol"></div>
+      <div class="demo"><svg id="intro-impSvg" viewBox="0 0 600 260"></svg><button id="intro-impReplay" title="重播"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"></path></svg></button></div>
+    </div>
+  </div>
+  </section>
+
+<!-- components -->
+<section class="slide" data-notes="系統由三個部分組成：Android 點名 App、後端伺服器，以及定位系統。接下來會依序介紹點名 App、伺服器和定位系統。">
+  <h1 class="t">系統組成</h1>
+  <div class="comp">
+    <div class="card in"><span class="ic" style="width:76px;height:76px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3m-2 20h-4v-1h4zm3.25-3H6.75V4h10.5z"></path></svg></span><h3>點名 App</h3><p>Android（Kotlin）<br>學生簽到廣播／教師掃描驗證</p></div>
+    <div class="card in" style="animation-delay:.1s"><span class="ic" style="width:76px;height:76px;background:var(--green)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1M7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2M20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1M7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2"></path></svg></span><h3>伺服器</h3><p>Node.js + MySQL<br>帳號、OTP 發放、出缺勤紀錄</p></div>
+    <div class="card in" style="animation-delay:.2s"><span class="ic" style="width:76px;height:76px;background:var(--teal)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4m8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7"></path></svg></span><h3>定位系統</h3><p>Raspberry Pi 接收端<br>RSSI 三邊量測、熱力圖</p></div>
+  </div>
+  <div class="note">App 與伺服器以 HTTPS 傳送 JSON；學生與教師手機之間不建立藍牙連線，只靠 BLE 廣播單向傳送簽到封包</div>
+  </section>
+
+</main>
+</div></div>
+<script data-chapter-script>
+(()=>{
+const root=document.querySelector('.ch-intro');
+root.querySelectorAll('[data-cons]').forEach(b=>b.onclick=()=>{const u=b.parentElement.querySelector('.cons');const on=u.classList.toggle('show');b.textContent=on?'隱藏缺點':'顯示缺點';u.querySelectorAll('li').forEach((li,i)=>li.style.transitionDelay=on?(i*.12)+'s':'0s')});
+
+/* ---------- GPS demo ---------- */
+const $=id=>document.getElementById('intro-'+id);
+let gpsTimers=[];
+function place(el,x,y){el.style.left=x+'px';el.style.top=y+'px'}
+function badge(el,txt,x,y){el.textContent=txt;place(el,x,y);el.classList.add('show')}
+function gps(mode){
+  gpsTimers.forEach(clearTimeout);gpsTimers=[];
+  root.querySelectorAll('[data-gps]').forEach(b=>b.classList.toggle('on',b.dataset.gps===mode));
+  ['bA','bB','bC'].forEach(i=>$(i).classList.remove('show'));
+  place($('dotA'),300,160);place($('estA'),300,160);place($('dotB'),450,170);place($('estB'),450,170);
+  $('dotC').style.transition='none';place($('dotC'),705,430);$('dotC').style.opacity=0;
+  $('estA').style.opacity=1;$('estB').style.opacity=1;$('dotB').style.opacity=1;
+  const T=(f,ms)=>gpsTimers.push(setTimeout(f,ms));
+  if(mode==='drift'){
+    T(()=>{place($('estA'),440,120);place($('estB'),260,210)},500);
+    T(()=>{badge($('bA'),'人在教室 → 簽不到',190,110);badge($('bB'),'隔壁教室 → 誤簽',340,235)},1500);
+  }else{
+    $('estA').style.opacity=0;$('estB').style.opacity=0;$('dotB').style.opacity=0;
+    T(()=>{$('dotC').style.transition='';$('dotC').style.opacity=1},300);
+    T(()=>{place($('dotC'),200,200)},900);
+    T(()=>badge($('bC'),'人在宿舍 → 簽到成功？！',120,232),2200);
+  }
+}
+root.querySelectorAll('[data-gps]').forEach(b=>b.onclick=()=>gps(b.dataset.gps));
+Deck.onEnter('intro-gps',()=>gps('drift'));
+
+/* ---------- BLE sim ---------- */
+const svg=$('blesvg');const NS='http://www.w3.org/2000/svg';
+const T0={x:380,y:240};
+const studs=[];
+(function(){
+  // classroom box 40..720 x 30..410 ; students in grid, plus 2 outside (corridor)
+  const cols=7,rows=4;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const x=110+c*90,y=90+r*92+(r>=2?30:0);
+    if(Math.abs(x-T0.x)<50&&Math.abs(y-T0.y)<80)continue;
+    studs.push({x,y,inside:true});
+  }
+})();
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+let bleTimers=[],bleMode='conn';
+function drawBase(){
+  svg.innerHTML='';
+  el('rect',{x:40,y:30,width:680,height:390,rx:14,fill:'#fff',stroke:'#14213D','stroke-width':3});
+  el('text',{x:60,y:58,'font-size':16,'font-weight':700,fill:'#14213D'}).textContent='教室';
+  // outside student (hallway)
+  el('text',{x:742,y:250,'font-size':13,fill:'#5B6B82','writing-mode':'tb'}).textContent='走廊';
+  const g=el('g',{id:'links'});
+  studs.forEach(s=>{s.node=el('circle',{cx:s.x,cy:s.y,r:13,fill:'#C9D3E0',stroke:'#fff','stroke-width':3})});
+  const out={x:748,y:330};out.node=el('circle',{cx:out.x,cy:out.y,r:11,fill:'#C9D3E0',stroke:'#fff','stroke-width':3});studs.out=out;
+  const ph=el('g',{});
+  el('rect',{x:T0.x-22,y:T0.y-36,width:44,height:72,rx:8,fill:'#14213D'},ph);
+  el('rect',{x:T0.x-17,y:T0.y-28,width:34,height:52,rx:3,fill:'#16B8C4'},ph);
+  el('text',{x:T0.x,y:T0.y+58,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#14213D'}).textContent='教師手機';
+  return g;
+}
+function runBle(mode){
+  bleMode=mode;bleTimers.forEach(clearTimeout);bleTimers=[];
+  root.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+  const links=drawBase();const msg=$('blemsg');msg.textContent='';
+  const L=(c,t,ring)=>`<span><i style="${ring?'border:2.5px solid '+c+';background:transparent':'background:'+c}"></i>${t}</span>`;
+  $('blelg').innerHTML=mode==='conn'
+    ?L('#1F6FEB','已建立連線的學生')+L('#F2A33A','等待連線的學生')+L('#C9D3E0','教室外（走廊）的學生')
+    :L('#16B8C4','學生手機發出的廣播',1)+L('#2DA44E','教師手機已收到簽到')+L('#C9D3E0','尚未收到')+L('#E5484D','教室外，收不到',1);
+  const T=(f,ms)=>bleTimers.push(setTimeout(f,ms));
+  const order=studs.map((s,i)=>i).sort((a,b)=>Math.hypot(studs[a].x-T0.x,studs[a].y-T0.y)-Math.hypot(studs[b].x-T0.x,studs[b].y-T0.y));
+  if(mode==='conn'){
+    msg.style.color='#B3262B';
+    const k=4;
+    order.forEach((i,j)=>T(()=>{
+      const s=studs[i];
+      if(j<k){el('line',{x1:T0.x,y1:T0.y,x2:s.x,y2:s.y,stroke:'#1F6FEB','stroke-width':3},links);s.node.setAttribute('fill','#1F6FEB')}
+      else{s.node.setAttribute('fill','#F2A33A');}
+    },300+j*70));
+    T(()=>{msg.textContent='連線數量有限：少數學生連上，其餘學生只能排隊等待';},300+order.length*70+200);
+  }else{
+    msg.style.color='#1F6FEB';
+    order.forEach((i,j)=>T(()=>{
+      const s=studs[i];
+      const c=el('circle',{cx:s.x,cy:s.y,r:12,fill:'none',stroke:'#16B8C4','stroke-width':2.5,opacity:.9});
+      c.animate([{r:12,opacity:.9},{r:70,opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>c.remove();
+      setTimeout(()=>s.node.setAttribute('fill','#2DA44E'),500);
+    },300+j*55+Math.random()*120));
+    const o=studs.out;
+    T(()=>{const c=el('circle',{cx:o.x,cy:o.y,r:11,fill:'none',stroke:'#E5484D','stroke-width':2.5});c.animate([{r:11,opacity:.9},{r:50,opacity:0}],{duration:1100}).onfinish=()=>c.remove();el('text',{x:o.x-6,y:o.y+34,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#E5484D'}).textContent='收不到'},900);
+    T(()=>{msg.textContent='不建立連線：全班同時廣播，教室內的訊號都收得到，教室外則收不到';},300+order.length*55+700);
+  }
+}
+root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>runBle(b.dataset.mode));
+root.querySelector('[data-replay]').onclick=()=>runBle(bleMode);
+Deck.onEnter('intro-ble',()=>runBle('conn'));
+
+/* ---------- comparison table ---------- */
+const cmp=$('cmp');let focusCol=0;
+cmp.querySelectorAll('th[data-col]').forEach(th=>th.onclick=()=>{
+  const c=+th.dataset.col;focusCol=focusCol===c?0:c;
+  cmp.classList.toggle('focus',!!focusCol);
+  cmp.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.classList.toggle('dim',!!focusCol&&i>0&&i!==focusCol)));
+});
+
+/* ---------- improvements ---------- */
+const IMP=[
+ {p:'GPS 室內飄移、Fake GPS 偽造（Zuvio）',s:'以藍牙實體訊號範圍判定在場，不依賴可被修改的 GPS 座標；人不在教室，訊號就到不了教師手機。'},
+ {p:'截圖轉發、側錄封包重送（重放攻擊）',s:'每次點名重新產生 XOR 混淆遮罩與每位學生的 OTP，點名結束即銷毀；側錄的舊封包無法通過驗證。'},
+ {p:'借用同學帳號代簽（銘傳 QR Code）',s:'帳號限學校信箱註冊；登入時伺服器比對手機的 Android ID，用別的手機登入他人帳號會被擋下。'},
+ {p:'輸入簽到碼、掃碼與相機辨識困難',s:'按下「立即簽到」即完成，不需掃碼、不需輸入簽到碼，也不受相機辨識影響。'}
+];
+const isvg=$('impSvg');let impT=[],impCur=0;
+const C={navy:'#14213D',blue:'#1F6FEB',teal:'#16B8C4',amber:'#F2A33A',red:'#E5484D',green:'#2DA44E',slate:'#5B6B82',tint:'#EEF3F8',line:'#C9D3E0'};
+function mk(t,a,p,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||isvg).appendChild(e);if(txt!=null)e.textContent=txt;return e}
+function txt(x,y,t,o={},p){return mk('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,fill:C.navy},o),p,t)}
+function phone(x,y,col,label){const g=mk('g',{});mk('rect',{x:x-16,y:y-28,width:32,height:56,rx:6,fill:col},g);mk('rect',{x:x-12,y:y-22,width:24,height:40,rx:2,fill:'#fff',opacity:.85},g);if(label)txt(x,y+46,label,{'font-size':13,'font-weight':700},g);return g}
+function fadeIn(e,d=350){e.animate([{opacity:0},{opacity:1}],{duration:d,fill:'forwards'})}
+function fadeOut(e,d=350){e.animate([{opacity:1},{opacity:0}],{duration:d,fill:'forwards'})}
+function move(g,x0,y0,x1,y1,d){g.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x1}px,${y1}px)`}],{duration:d,fill:'forwards',easing:'ease-in-out'})}
+function pkt(label,col,dashed){const g=mk('g',{opacity:0});const w=label.length*13+20;mk('rect',{x:-w/2,y:-14,width:w,height:28,rx:7,fill:dashed?'#fff':col,stroke:col,'stroke-width':2,'stroke-dasharray':dashed?'5 4':'none'},g);txt(0,5,label,{'font-size':13,'font-weight':700,fill:dashed?col:'#fff'},g);return g}
+function ring(x,y,r0,r1,col,d=1100){const c=mk('circle',{cx:x,cy:y,r:r0,fill:'none',stroke:col,'stroke-width':2.5});c.animate([{r:r0,opacity:.9},{r:r1,opacity:0}],{duration:d,easing:'ease-out'}).onfinish=()=>c.remove()}
+function mark(x,y,ok,label,anchor='middle'){const g=mk('g',{opacity:0});const col=ok?C.green:C.red;
+  const cx=anchor==='start'?x+12:x;const cy=y;mk('circle',{cx,cy,r:12,fill:col},g);
+  mk('path',{d:ok?`M${cx-5} ${cy} l4 4 l7 -8`:`M${cx-4.5} ${cy-4.5} l9 9 M${cx+4.5} ${cy-4.5} l-9 9`,stroke:'#fff','stroke-width':2.6,fill:'none','stroke-linecap':'round'},g);
+  if(label){if(anchor==='start')txt(cx+18,cy+5,label,{'text-anchor':'start','font-size':14,'font-weight':700,fill:col},g);else txt(cx,cy+30,label,{'font-size':14,'font-weight':700,fill:col},g)}
+  fadeIn(g);return g}
+
+const DEMOS=[
+ // 0 不依賴 GPS
+ T=>{
+  mk('rect',{x:12,y:16,width:330,height:226,rx:10,fill:'#fff',stroke:C.navy,'stroke-width':2.5});txt(42,40,'教室',{'font-weight':700});
+  phone(270,118,C.navy,'教師手機');phone(100,118,C.blue,'學生');
+  mk('rect',{x:392,y:36,width:196,height:186,rx:10,fill:'#FFF3E0',stroke:C.amber,'stroke-width':2});txt(422,60,'宿舍',{'font-weight':700,fill:'#A86512'});
+  phone(490,140,C.blue,'遠端學生');
+  const tag=mk('g',{opacity:0});mk('rect',{x:428,y:74,width:124,height:24,rx:12,fill:C.amber},tag);txt(490,91,'Fake GPS：教室',{'font-size':12,'font-weight':700,fill:'#fff'},tag);
+  T(()=>ring(100,118,18,190,C.teal,1300),200);T(()=>ring(100,118,18,190,C.teal,1300),700);
+  T(()=>mark(270,58,true,'收到簽到'),1200);
+  T(()=>fadeIn(tag),1900);
+  T(()=>ring(490,140,18,80,C.teal,1100),2300);T(()=>ring(490,140,18,80,C.teal,1100),2800);
+  T(()=>{const l=mk('line',{x1:432,y1:86,x2:548,y2:86,stroke:C.red,'stroke-width':2.5,opacity:0});fadeIn(l);mark(490,210,false,'');txt(490,250,'訊號到不了教室',{'font-size':14,'font-weight':700,fill:C.red})},3700);
+ },
+ // 1 每次點名更換 OTP（重放攻擊）
+ T=>{
+  const hd=txt(300,26,'第 1 次點名　本次 OTP：A',{'font-size':15,'font-weight':700});
+  phone(64,80,C.blue,'學生');phone(64,196,C.red,'側錄者');phone(500,110,C.navy,'教師手機');
+  const p1=pkt('學號｜OTP A',C.blue),p2=pkt('側錄：OTP A',C.red,true);
+  T(()=>{fadeIn(p1,200);move(p1,150,80,385,110,1100);fadeIn(p2,200);move(p2,150,80,170,190,800)},300);
+  let m1;T(()=>{m1=mark(500,196,true,'');m1.appendChild(txt(500,234,'驗證通過',{'font-size':14,'font-weight':700,fill:C.green}))},1500);
+  T(()=>{fadeOut(p1);fadeOut(m1);hd.textContent='第 2 次點名　OTP 已換成 B（A 已銷毀）';hd.setAttribute('fill',C.red);
+    hd.animate([{opacity:0},{opacity:1}],{duration:400})},2500);
+  const p3=pkt('學號｜OTP A',C.red);
+  T(()=>{fadeOut(p2,150);fadeIn(p3,200);move(p3,170,196,385,125,1100)},3100);
+  T(()=>{const m=mark(500,196,false,'');m.appendChild(txt(500,234,'OTP 不符，驗證失敗',{'font-size':14,'font-weight':700,fill:C.red}))},4300);
+ },
+ // 2 帳號綁定裝置
+ T=>{
+  const sv=mk('g',{});mk('rect',{x:430,y:70,width:130,height:110,rx:12,fill:C.navy},sv);
+  for(let i=0;i<3;i++)mk('rect',{x:448,y:88+i*24,width:94,height:14,rx:3,fill:'#2B3B5E'},sv);
+  txt(495,205,'伺服器',{'font-weight':700},sv);txt(495,226,'帳號已綁定：手機 A',{'font-size':12,fill:C.slate},sv);
+  phone(70,70,C.blue,'本人手機（ID A）');phone(70,190,C.slate,'同學手機（ID B）');
+  const p1=pkt('帳號＋ID A',C.blue),p2=pkt('同一帳號＋ID B',C.slate);
+  T(()=>{fadeIn(p1,200);move(p1,160,70,350,105,1000)},300);
+  T(()=>mark(250,46,true,'裝置相符，登入成功','start'),1400);
+  T(()=>{fadeOut(p1)},2200);
+  T(()=>{fadeIn(p2,200);move(p2,170,190,350,150,1000)},2400);
+  T(()=>mark(225,236,false,'裝置不符，拒絕登入','start'),3500);
+ },
+ // 3 一鍵簽到
+ T=>{
+  txt(14,72,'掃碼／輸入',{'text-anchor':'start','font-weight':700,fill:C.slate});txt(14,92,'簽到碼',{'text-anchor':'start','font-weight':700,fill:C.slate});
+  txt(14,186,'本系統',{'text-anchor':'start','font-weight':700,fill:C.blue});
+  const steps=['開啟 App','掃描或輸碼','等待辨識','送出'];const bx=[];
+  steps.forEach((t,i)=>{const g=mk('g',{});const r=mk('rect',{x:120+i*104,y:60,width:92,height:40,rx:8,fill:C.tint,stroke:C.line},g);txt(166+i*104,85,t,{'font-size':13},g);bx.push(r);
+    if(i<3)txt(216+i*104,85,'›',{'font-size':18,fill:C.slate})});
+  const one=mk('rect',{x:120,y:164,width:92,height:40,rx:8,fill:C.tint,stroke:C.line});txt(166,189,'立即簽到',{'font-size':13,'font-weight':700});
+  const tick=(r,col)=>{r.setAttribute('fill',col);r.setAttribute('stroke',col);r.nextSibling&&r.nextSibling.setAttribute&&r.nextSibling.setAttribute('fill','#fff')};
+  T(()=>{ring(166,184,10,60,C.teal,800);tick(one,C.blue)},300);
+  T(()=>mark(236,184,true,'完成','start'),900);
+  bx.forEach((r,i)=>T(()=>tick(r,C.slate),300+i*700));
+  T(()=>mark(536,80,true,'完成','start'),300+4*700);
+  T(()=>{const t=txt(300,246,'學生只需一個步驟，不用掃碼、不用輸入代碼',{'font-size':14,'font-weight':700,fill:C.blue});fadeIn(t)},3400);
+ }
+];
+function impPlay(){
+  impT.forEach(clearTimeout);impT=[];isvg.getAnimations?.({subtree:true}).forEach(a=>a.cancel());isvg.innerHTML='';
+  DEMOS[impCur]((f,ms)=>impT.push(setTimeout(f,ms)));
+}
+function imp(i){
+  impCur=i;
+  root.querySelectorAll('[data-imp]').forEach(b=>b.classList.toggle('on',+b.dataset.imp===i));
+  $('impProb').textContent=IMP[i].p;$('impSol').textContent=IMP[i].s;
+  impPlay();
+}
+root.querySelectorAll('[data-imp]').forEach(b=>b.onclick=()=>imp(+b.dataset.imp));
+$('impReplay').onclick=impPlay;
+imp(0);
+Deck.onEnter('intro-imp',()=>imp(impCur));
+
+/* ---------- components hover ---------- */
+root.querySelectorAll('.comp .card').forEach(c=>c.onclick=()=>{root.querySelectorAll('.comp .card').forEach(x=>x.classList.toggle('on',x===c&&!c.classList.contains('on')))});
+})();
+</script>
+</body>
+</html>

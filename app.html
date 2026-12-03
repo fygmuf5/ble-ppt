@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>點名 App - BLE 點名系統</title>
+<!-- 單獨打開本檔可預覽本章；正式報告請開 index.html -->
+<link rel="stylesheet" href="style.css">
+<script src="deck.js"></script>
+<style>
+/* 本章專屬樣式：選擇器一律以 .ch-app 開頭 */
+/* .ch-app .example{...} */
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<main class="chapter ch-app" data-chapter="app" data-label="系統實作｜點名 App">
+
+<!--
+  ▼ 在這裡加入本章的投影片，每一頁是一個 <section class="slide">。
+    - 標題用 <h1 class="t">，副標用 <div class="sub">
+    - 講稿寫在 data-notes="..."（按 N 顯示）
+    - 頁尾與頁碼會自動產生，不用自己寫
+    - 需要進入某頁時播放動畫：給該頁 data-slide="app-xxx"，再在下方 script 寫
+      Deck.onEnter('app-xxx', () => { ... });
+    - 元素 id 請用「app-」開頭，避免和其他章節撞名
+-->
+<section class="slide" data-notes="">
+  <h1 class="t">點名 App</h1>
+  <div class="sub">此章節待補</div>
+  <div class="todo">這一章由 <b>黃裕程</b> 負責。<br>請直接編輯 <b>app.html</b>，共用的顏色、字型與元件寫在 <b>style.css</b>。</div>
+</section>
+
+</main>
+</div></div>
+<script data-chapter-script>
+(()=>{
+  const root=document.querySelector('.ch-app');
+  // 本章互動程式寫在這裡
+})();
+</script>
+</body>
+</html>
