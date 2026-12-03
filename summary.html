@@ -4,31 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>總結 - BLE 點名系統</title>
-<!-- 單獨打開本檔可預覽本章；正式報告請開 index.html -->
 <link rel="stylesheet" href="style.css">
 <script src="deck.js"></script>
 <style>
 /* 本章專屬樣式：選擇器一律以 .ch-summary 開頭 */
-/* .ch-summary .example{...} */
+.ch-summary .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+.ch-summary .grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+.ch-summary .card {
+  padding: 1.1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+}
+.ch-summary .card-title {
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
 </style>
 </head>
 <body>
 <div id="viewport"><div id="stage">
 <main class="chapter ch-summary" data-chapter="summary" data-label="總結｜未來規劃">
 
-<!--
-  ▼ 在這裡加入本章的投影片，每一頁是一個 <section class="slide">。
-    - 標題用 <h1 class="t">，副標用 <div class="sub">
-    - 講稿寫在 data-notes="..."（按 N 顯示）
-    - 頁尾與頁碼會自動產生，不用自己寫
-    - 需要進入某頁時播放動畫：給該頁 data-slide="summary-xxx"，再在下方 script 寫
-      Deck.onEnter('summary-xxx', () => { ... });
-    - 元素 id 請用「summary-」開頭，避免和其他章節撞名
--->
-<section class="slide" data-notes="">
+<section class="slide" data-notes="本系統已完成 BLE 廣播簽到、動態 OTP 與 XOR 混淆、後端驗證及 RSSI 定位雛形，兼顧點名效率與基礎防弊。">
   <h1 class="t">總結</h1>
-  <div class="sub">此章節待補</div>
-  <div class="todo">這一章由 <b>呂紹揚</b> 負責。<br>請直接編輯 <b>summary.html</b>，共用的顏色、字型與元件寫在 <b>style.css</b>。</div>
+  <div class="sub">BLE 點名與室內定位系統成果收斂</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">快速低延遲簽到</div>
+      <p>以學生廣播、教師接收為核心，縮短傳統點名耗時。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">動態混淆與設備綁定</div>
+      <p>結合動態 OTP、XOR 遮罩與帳號設備綁定，降低基礎重放與借帳風險。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">RSSI 定位延伸</div>
+      <p>導入多接收端訊號量測與三邊定位概念，提供教室位置判斷基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="未來防弊會在不增加點名操作步驟、不拉長點名時間的前提下，強化硬體金鑰簽章與操作者生物辨識。">
+  <h1 class="t">未來展望：防弊機制強化</h1>
+  <div class="sub">維持一鍵快速簽到，不增加額外互動與等待時間</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">硬體金鑰簽章驗證</div>
+      <p>由手機安全晶片產生不可匯出私鑰並完成簽章，降低外部工具偽造廣播封包的風險。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">簽到前生物辨識</div>
+      <p>於按下簽到或請領權杖時驗證指紋或人臉，減少裝置借出代簽情境。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="iOS 未來可改由教室端發送訊號、iOS 端掃描並透過 HTTPS 回傳，搭配跨平台共用邏輯與校方 MDM 分發。">
+  <h1 class="t">未來展望：iOS 跨平台支援</h1>
+  <div class="sub">以替代架構克服系統限制，建立可維護的跨平台方案</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">教室訊號掃描回傳</div>
+      <p>由教室端廣播識別訊號，iOS 端掃描並透過 HTTPS 回傳簽到資料。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">共用核心邏輯</div>
+      <p>抽離驗證與資料處理邏輯，降低 Android 與 iOS 雙端維護成本。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">校方 MDM 分發</div>
+      <p>透過學校企業帳號與行動裝置管理平台推送安裝與更新。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="未來將優化 RSSI 定位穩定度與部署方式，並串接學校資訊點名系統與數位學習平台。">
+  <h1 class="t">未來展望：定位優化與系統整合</h1>
+  <div class="sub">提升現場定位精確度，並對接既有校務與教學系統</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">定位部署與演算法優化</div>
+      <p>調整接收端節點配置與訊號濾波、加權定位方法，提升教室環境穩定度。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">串接學校資訊點名系統</div>
+      <p>打通課程名單與出缺勤回寫流程，並延伸整合數位學習平台，朝單一校園入口發展。</p>
+    </div>
+  </div>
 </section>
 
 </main>
