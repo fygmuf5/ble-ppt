@@ -9,27 +9,74 @@
 <script src="deck.js"></script>
 <style>
 /* 本章專屬樣式：選擇器一律以 .ch-summary 開頭 */
-.ch-summary .grid-2 {
+.ch-summary .sum-wrap {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+.ch-summary .sum-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: 1rem;
+  gap: 1.5rem;
 }
-.ch-summary .grid-3 {
+.ch-summary .sum-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: 1rem;
+  gap: 1.35rem;
 }
-.ch-summary .card {
-  padding: 1.1rem 1.25rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.04);
+.ch-summary .sum-card {
+  position: relative;
+  padding: 1.6rem 1.75rem 1.65rem;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 15.5rem;
 }
-.ch-summary .card-title {
+.ch-summary .sum-card-compact {
+  min-height: 13.5rem;
+  padding: 1.45rem 1.5rem;
+}
+.ch-summary .sum-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.95rem;
   font-weight: 700;
-  margin-bottom: 0.45rem;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  margin-bottom: 0.85rem;
+}
+.ch-summary .sum-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+  margin-bottom: 0.75rem;
+}
+.ch-summary .sum-desc {
+  font-size: 1.18rem;
+  line-height: 1.65;
+  color: #334155;
+  margin: 0;
+}
+.ch-summary .sum-banner {
+  padding: 1.15rem 1.5rem;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.09), rgba(14, 165, 233, 0.08));
+  border-left: 5px solid #2563eb;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: #0f172a;
+}
+.ch-summary .sum-banner strong {
+  color: #1d4ed8;
 }
 </style>
 </head>
@@ -50,18 +97,26 @@
 <section class="slide" data-notes="本系統已完成 BLE 廣播簽到、動態 OTP 與 XOR 混淆、後端驗證及 RSSI 定位雛形，兼顧點名效率與基礎防弊。">
   <h1 class="t">總結</h1>
   <div class="sub">BLE 點名與室內定位系統成果收斂</div>
-  <div class="grid-3">
-    <div class="card">
-      <div class="card-title">快速低延遲簽到</div>
-      <p>以學生廣播、教師接收為核心，縮短傳統點名耗時。</p>
+  <div class="sum-wrap">
+    <div class="sum-grid-3">
+      <div class="sum-card sum-card-compact">
+        <span class="sum-tag">核心流程</span>
+        <div class="sum-title">快速低延遲簽到</div>
+        <p class="sum-desc">以學生廣播、教師接收為核心，縮短傳統點名耗時。</p>
+      </div>
+      <div class="sum-card sum-card-compact">
+        <span class="sum-tag">基礎防護</span>
+        <div class="sum-title">動態混淆與設備綁定</div>
+        <p class="sum-desc">結合動態 OTP、XOR 遮罩與帳號設備綁定，降低基礎重放與借帳風險。</p>
+      </div>
+      <div class="sum-card sum-card-compact">
+        <span class="sum-tag">空間輔助</span>
+        <div class="sum-title">RSSI 定位延伸</div>
+        <p class="sum-desc">導入多接收端訊號量測與三邊定位概念，提供教室位置判斷基礎。</p>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">動態混淆與設備綁定</div>
-      <p>結合動態 OTP、XOR 遮罩與帳號設備綁定，降低基礎重放與借帳風險。</p>
-    </div>
-    <div class="card">
-      <div class="card-title">RSSI 定位延伸</div>
-      <p>導入多接收端訊號量測與三邊定位概念，提供教室位置判斷基礎。</p>
+    <div class="sum-banner">
+      <strong>階段定位：</strong>已完成核心簽到與定位雛形驗證，後續將朝更高防弊強度、iOS 支援與校務系統整合推進。
     </div>
   </div>
 </section>
@@ -69,33 +124,43 @@
 <section class="slide" data-notes="未來防弊會在不增加點名操作步驟、不拉長點名時間的前提下，強化硬體金鑰簽章與操作者生物辨識。">
   <h1 class="t">未來展望：防弊機制強化</h1>
   <div class="sub">維持一鍵快速簽到，不增加額外互動與等待時間</div>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">硬體金鑰簽章驗證</div>
-      <p>由手機安全晶片產生不可匯出私鑰並完成簽章，降低外部工具偽造廣播封包的風險。</p>
+  <div class="sum-wrap">
+    <div class="sum-grid-2">
+      <div class="sum-card">
+        <span class="sum-tag">封包防偽</span>
+        <div class="sum-title">硬體金鑰簽章驗證</div>
+        <p class="sum-desc">由手機安全晶片產生不可匯出私鑰並完成簽章，降低外部工具偽造廣播封包的風險。</p>
+      </div>
+      <div class="sum-card">
+        <span class="sum-tag">操作身分</span>
+        <div class="sum-title">簽到前生物辨識</div>
+        <p class="sum-desc">於按下簽到或請領權杖時驗證指紋或人臉，減少裝置借出代簽情境。</p>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">簽到前生物辨識</div>
-      <p>於按下簽到或請領權杖時驗證指紋或人臉，減少裝置借出代簽情境。</p>
+    <div class="sum-banner">
+      <strong>設計原則：</strong>所有驗證皆融入原有簽到流程，保留一鍵完成、低延遲的點名體驗。
     </div>
   </div>
 </section>
 
-<section class="slide" data-notes="iOS 未來可改由教室端發送訊號、iOS 端掃描並透過 HTTPS 回傳，搭配跨平台共用邏輯與校方 MDM 分發。">
+<section class="slide" data-notes="iOS 未來可改由教室端發送訊號、iOS 端掃描並透過 HTTPS 回傳，搭配跨平台共用邏輯。">
   <h1 class="t">未來展望：iOS 跨平台支援</h1>
   <div class="sub">以替代架構克服系統限制，建立可維護的跨平台方案</div>
-  <div class="grid-3">
-    <div class="card">
-      <div class="card-title">教室訊號掃描回傳</div>
-      <p>由教室端廣播識別訊號，iOS 端掃描並透過 HTTPS 回傳簽到資料。</p>
+  <div class="sum-wrap">
+    <div class="sum-grid-2">
+      <div class="sum-card">
+        <span class="sum-tag">通訊架構</span>
+        <div class="sum-title">教室訊號掃描回傳</div>
+        <p class="sum-desc">由教室端廣播識別訊號，iOS 端掃描並透過 HTTPS 回傳簽到資料，避開廣播限制。</p>
+      </div>
+      <div class="sum-card">
+        <span class="sum-tag">開發維護</span>
+        <div class="sum-title">共用核心邏輯</div>
+        <p class="sum-desc">抽離驗證與資料處理邏輯，降低 Android 與 iOS 雙端開發與維護成本。</p>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">共用核心邏輯</div>
-      <p>抽離驗證與資料處理邏輯，降低 Android 與 iOS 雙端維護成本。</p>
-    </div>
-    <div class="card">
-      <div class="card-title">校方 MDM 分發</div>
-      <p>透過學校企業帳號與行動裝置管理平台推送安裝與更新。</p>
+    <div class="sum-banner">
+      <strong>跨平台方向：</strong>教室廣播搭配手機掃描回傳，讓 iOS 也能在不依賴原有廣播模式的情況下完成簽到。
     </div>
   </div>
 </section>
@@ -103,14 +168,21 @@
 <section class="slide" data-notes="未來將優化 RSSI 定位穩定度與部署方式，並串接學校資訊點名系統與數位學習平台。">
   <h1 class="t">未來展望：定位優化與系統整合</h1>
   <div class="sub">提升現場定位精確度，並對接既有校務與教學系統</div>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title">定位部署與演算法優化</div>
-      <p>調整接收端節點配置與訊號濾波、加權定位方法，提升教室環境穩定度。</p>
+  <div class="sum-wrap">
+    <div class="sum-grid-2">
+      <div class="sum-card">
+        <span class="sum-tag">室內定位</span>
+        <div class="sum-title">定位部署與演算法優化</div>
+        <p class="sum-desc">調整接收端節點配置與訊號濾波、加權定位方法，提升教室環境穩定度。</p>
+      </div>
+      <div class="sum-card">
+        <span class="sum-tag">校務整合</span>
+        <div class="sum-title">串接學校資訊點名系統</div>
+        <p class="sum-desc">打通課程名單與出缺勤回寫流程，並延伸整合數位學習平台，朝單一校園入口發展。</p>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">串接學校資訊點名系統</div>
-      <p>打通課程名單與出缺勤回寫流程，並延伸整合數位學習平台，朝單一校園入口發展。</p>
+    <div class="sum-banner">
+      <strong>應用願景：</strong>從獨立點名與定位原型，進一步融入校園既有系統與日常教學流程。
     </div>
   </div>
 </section>
