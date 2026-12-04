@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>總結 - BLE 點名系統</title>
+<!-- 單獨打開本檔可預覽本章；正式報告請開 index.html -->
 <link rel="stylesheet" href="style.css">
 <script src="deck.js"></script>
 <style>
@@ -35,6 +36,16 @@
 <body>
 <div id="viewport"><div id="stage">
 <main class="chapter ch-summary" data-chapter="summary" data-label="總結｜未來規劃">
+
+<!--
+  ▼ 在這裡加入本章的投影片，每一頁是一個 <section class="slide">。
+- 標題用 <h1 class="t">，副標用 <div class="sub">
+- 講稿寫在 data-notes="..."（按 N 顯示）
+- 頁尾與頁碼會自動產生，不用自己寫
+- 需要進入某頁時播放動畫：給該頁 data-slide="summary-xxx"，再在下方 script 寫
+      Deck.onEnter('summary-xxx', () => { ... });
+- 元素 id 請用「summary-」開頭，避免和其他章節撞名
+-->
 
 <section class="slide" data-notes="本系統已完成 BLE 廣播簽到、動態 OTP 與 XOR 混淆、後端驗證及 RSSI 定位雛形，兼顧點名效率與基礎防弊。">
   <h1 class="t">總結</h1>
