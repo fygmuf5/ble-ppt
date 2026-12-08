@@ -1,127 +1,142 @@
-<section class="slide" data-slide="server-sim" data-notes="這頁我們用三欄互動示意展示伺服器怎麼處理點名請求。點右上角的重播按鈕可以看到，本班學生請求權杖時，伺服器核對名單後會核發 OTP 與混淆金鑰並寫入紀錄；如果是不在名單內的學生，伺服器會直接回傳 403 拒絕，不會亂給。">
-  <h1 class="t">伺服器｜名單核對與防作弊流程</h1>
-  <div class="sub">伺服器查名單、發金鑰，非本班直接拒絕</div>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伺服器 - BLE 點名系統</title>
+<!-- 單獨打開本檔可預覽本章；正式報告請開 index.html -->
+<link rel="stylesheet" href="style.css">
+<script src="deck.js"></script>
+<style>
+/* 本章專屬樣式：選擇器一律以 .ch-server 開頭 */
+.ch-server .server-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 14px;
+}
+.ch-server .server-card {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.ch-server .server-card h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.08rem;
+}
+.ch-server .server-card ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.65;
+}
+.ch-server .server-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: #e2e8f0;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<main class="chapter ch-server" data-chapter="server" data-label="系統實作｜伺服器">
 
-  <style>
-    .ch-server .sim-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr 1fr;
-      gap: 18px;
-      margin-top: 14px;
-      align-items: stretch;
-    }
-    .ch-server .sim-panel {
-      background: #f1f5f9;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .ch-server .sim-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: #fff;
-      background: #0f172a;
-      margin-bottom: 12px;
-    }
-    .ch-server .sim-badge.blue {
-      background: #2563eb;
-    }
-    .ch-server .sim-panel ul {
-      margin: 0;
-      padding-left: 18px;
-      line-height: 1.75;
-    }
-    .ch-server .sim-stage {
-      position: relative;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 290px;
-    }
-    .ch-server .sim-replay {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      cursor: pointer;
-      font-size: 1rem;
-    }
-    .ch-server .sim-box {
-      border: 2px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin: 8px auto;
-      width: 82%;
-      text-align: center;
-      background: #f8fafc;
-      transition: all 0.3s ease;
-    }
-    .ch-server .sim-box.active-ok {
-      border-color: #16a34a;
-      background: #f0fdf4;
-    }
-    .ch-server .sim-box.active-err {
-      border-color: #dc2626;
-      background: #fef2f2;
-    }
-    .ch-server .sim-arrow {
-      text-align: center;
-      font-size: 0.9rem;
-      color: #475569;
-      margin: 2px 0;
-    }
-    .ch-server .sim-caption {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: #64748b;
-    }
-  </style>
+<!-- 第 1 頁：伺服器在做什麼？架構與資料庫 -->
+<section class="slide" data-slide="server-arch" data-notes="大家好，我負責的是伺服器端。簡單來說，伺服器就是整套點名系統的『大腦跟帳本』：它用 Node.js 搭配 MySQL 資料庫，負責記住老師的課表、修課名單，還有每次點名的紀錄。學生註冊時也會寄學校信箱驗證碼，確認是銘傳的帳號；出錯時也有 error.log 可以追查，不會整包黑箱。">
+  <h1 class="t">伺服器｜系統的「大腦與帳本」</h1>
+  <div class="sub">負責管帳號、管名單、管點名狀態與存簽到紀錄</div>
 
-  <div class="sim-grid">
-    <div class="sim-panel">
-      <div class="sim-badge">Session 與金鑰</div>
+  <div class="server-grid-2">
+    <div class="server-card">
+      <span class="server-pill">後端怎麼搭起來的</span>
+      <h3>Node.js + Express + MySQL</h3>
       <ul>
-        <li>開點名建立 Session 與 8 碼 XOR 混淆金鑰</li>
-        <li>名單內每位學生配發獨立 6 碼靜態 OTP</li>
-        <li>已修好課表重複與名單對不齊問題</li>
-        <li>結束點名或逾 30 分鐘自動清理</li>
+        <li><strong>API 服務</strong>：接住 App 的登入、同步課表、點名與簽到請求</li>
+        <li><strong>資料庫（ble_mcu）</strong>：把帳號、課表與簽到明細穩穩存下來</li>
+        <li><strong>信箱驗證</strong>：寄送 6 碼驗證碼（5 分鐘有效），確認學校身分</li>
+        <li><strong>錯誤紀錄</strong>：有 error.log 留存異常，方便除錯與追問題</li>
       </ul>
     </div>
 
-    <div class="sim-stage" id="server-sim-stage">
-      <button type="button" class="sim-replay" id="server-replay-btn" title="重播流程">↻</button>
-      <div>
-        <div class="sim-box" id="server-box-db">
-          <strong>ble_mcu 名單與 Session</strong><br>
-          <span id="server-db-status">等待請求...</span>
-        </div>
-        <div class="sim-arrow" id="server-arrow-1">↕ 驗證學號與修課資格</div>
-        <div class="sim-box" id="server-box-res">
-          <strong>伺服器回應結果</strong><br>
-          <span id="server-res-status">尚未送出</span>
-        </div>
-      </div>
-      <div class="sim-caption">非本班學生直接回傳 403 拒絕，不再動態補發 OTP</div>
-    </div>
-
-    <div class="sim-panel">
-      <div class="sim-badge blue">資料庫與限制</div>
+    <div class="server-card">
+      <span class="server-pill">資料怎麼分類存</span>
+      <h3>五張核心資料表</h3>
       <ul>
-        <li>出席與帳號存入 MySQL（ble_mcu）</li>
-        <li>支援 CSV 報表匯出與 error.log 除錯</li>
-        <li>密碼雜湊與重啟 Session 遺失需補強</li>
-        <li>多堂課同時點名與代簽為已知邊界</li>
+        <li><strong>user</strong>：記住老師與學生帳號、身分與裝置資訊</li>
+        <li><strong>courses / course_students</strong>：記住「哪一堂課」有「哪些學生」</li>
+        <li><strong>teacher_schedules</strong>：存老師同步過來的課表與名單</li>
+        <li><strong>check_in</strong>：存每次成功簽到的紀錄，可匯出 CSV 報表</li>
       </ul>
     </div>
   </div>
 </section>
+
+<!-- 第 2 頁：點名怎麼防作弊？我們修了哪些坑 -->
+<section class="slide" data-slide="server-flow" data-notes="點名開始時，伺服器會開一場 Session，發給本班學生各自的 6 碼一次性密碼 OTP，再加上一組 8 碼 XOR 混淆金鑰，讓廣播訊號不容易被直接看懂或亂套用。不是這堂課的學生來要密碼，伺服器會直接拒絕（403），不會亂給。測試時我們也踩過幾個坑，像是同名課表同步會重複長出課程、名單對不齊導致全班變非本班，這些都已經修好了，點名結束或超過 30 分鐘也會自動清掉。">
+  <h1 class="t">伺服器｜點名流程與踩坑修復</h1>
+  <div class="sub">只發給本班、用完即清，並修掉實測時遇到的同步與名單問題</div>
+
+  <div class="server-grid-2">
+    <div class="server-card">
+      <span class="server-pill">點名怎麼運作</span>
+      <h3>發密碼、核名單、定時清</h3>
+      <ul>
+        <li><strong>開點名</strong>：建立 Session，產生 6 碼靜態 OTP 與 8 碼 XOR 混淆金鑰</li>
+        <li><strong>核對名單</strong>：只給本班學生；非本班直接擋掉（HTTP 403）</li>
+        <li><strong>收尾清理</strong>：結束點名就銷毀狀態，超過 30 分鐘也會自動清掉</li>
+      </ul>
+    </div>
+
+    <div class="server-card">
+      <span class="server-pill">我們修好了什麼</span>
+      <h3>實測抓出的關鍵問題</h3>
+      <ul>
+        <li><strong>修好「全班變非本班」</strong>：讓點名驗證名單跟匯入課表對齊</li>
+        <li><strong>修好「課程一直重複長出來」</strong>：同名課程同步時沿用原本編號</li>
+        <li><strong>修好「點名時間與簽到歸屬」</strong>：依啟動時間抓 Session，簽到綁定課程</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 第 3 頁：總審誠實說 — 還有哪些限制與下一步 -->
+<section class="slide" data-slide="server-limits" data-notes="最後也要跟大家說明目前系統的限制跟下一步。像是密碼目前為了方便測試還沒做雜湊加密、Session 放記憶體如果伺服器重啟會不見，還有多堂課同時點名或學生把密碼外傳代簽，這些都是防弊邊界。報告裡我們也把『XOR 加密』改稱『XOR 混淆』，講法更精準。">
+  <h1 class="t">伺服器｜系統限制與下一步補強</h1>
+  <div class="sub">清楚標示目前邊界，讓系統更安全、更穩健</div>
+
+  <div class="server-grid-2">
+    <div class="server-card">
+      <span class="server-pill">後續要再加強的</span>
+      <h3>資安與多堂課情境</h3>
+      <ul>
+        <li><strong>密碼保護</strong>：後續要改成雜湊儲存（如 bcrypt），不能明文或測試寫法</li>
+        <li><strong>多堂課同時點名</strong>：改成更精準依課程或修課名單比對進行中的點名</li>
+        <li><strong>裝置綁定</strong>：正式上線前要處理換機重設與 App 簽署變更</li>
+      </ul>
+    </div>
+
+    <div class="server-card">
+      <span class="server-pill">現況限制與專有名詞</span>
+      <h3>我們知道的系統邊界</h3>
+      <ul>
+        <li><strong>重啟會清掉 Session</strong>：進行中點名放記憶體，伺服器重啟需重開</li>
+        <li><strong>代簽防線</strong>：若密碼外傳仍可能有代簽風險，需靠近距藍牙把關</li>
+        <li><strong>用語更精準</strong>：統一稱「XOR 混淆」，防重放主要靠每次換新 OTP</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+</div></div>
+<script data-chapter-script>
+(()=>{
+  const root=document.querySelector('.ch-server');
+  // 本章互動程式寫在這裡
+})();
+</script>
+</body>
+</html>
