@@ -1,142 +1,127 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>伺服器 - BLE 點名系統</title>
-<!-- 單獨打開本檔可預覽本章；正式報告請開 index.html -->
-<link rel="stylesheet" href="style.css">
-<script src="deck.js"></script>
-<style>
-/* 本章專屬樣式：選擇器一律以 .ch-server 開頭 */
-.ch-server .grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 14px;
-}
-.ch-server .card {
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 16px 18px;
-}
-.ch-server .card h3 {
-  margin: 0 0 10px 0;
-  font-size: 1.05rem;
-}
-.ch-server .card ul {
-  margin: 0;
-  padding-left: 20px;
-  line-height: 1.6;
-}
-.ch-server .pill {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  background: #e2e8f0;
-  margin-bottom: 8px;
-}
-</style>
-</head>
-<body>
-<div id="viewport"><div id="stage">
-<main class="chapter ch-server" data-chapter="server" data-label="系統實作｜伺服器">
+<section class="slide" data-slide="server-sim" data-notes="這頁我們用三欄互動示意展示伺服器怎麼處理點名請求。點右上角的重播按鈕可以看到，本班學生請求權杖時，伺服器核對名單後會核發 OTP 與混淆金鑰並寫入紀錄；如果是不在名單內的學生，伺服器會直接回傳 403 拒絕，不會亂給。">
+  <h1 class="t">伺服器｜名單核對與防作弊流程</h1>
+  <div class="sub">伺服器查名單、發金鑰，非本班直接拒絕</div>
 
-<!-- 第 1 頁：後端架構與資料庫 -->
-<section class="slide" data-slide="server-arch" data-notes="伺服器端使用 Node.js 與 Express 建立 RESTful API，搭配 MySQL 資料庫 ble_mcu 管理帳號、課表、名單與簽到紀錄，並整合 Nodemailer 寄送學校信箱驗證碼。">
-  <h1 class="t">伺服器｜系統架構與資料庫</h1>
-  <div class="sub">Node.js + Express RESTful API 與 MySQL（ble_mcu）資料模型</div>
+  <style>
+    .ch-server .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 18px;
+      margin-top: 14px;
+      align-items: stretch;
+    }
+    .ch-server .sim-panel {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .ch-server .sim-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      background: #0f172a;
+      margin-bottom: 12px;
+    }
+    .ch-server .sim-badge.blue {
+      background: #2563eb;
+    }
+    .ch-server .sim-panel ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.75;
+    }
+    .ch-server .sim-stage {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+    }
+    .ch-server .sim-replay {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .ch-server .sim-box {
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px auto;
+      width: 82%;
+      text-align: center;
+      background: #f8fafc;
+      transition: all 0.3s ease;
+    }
+    .ch-server .sim-box.active-ok {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .ch-server .sim-box.active-err {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .ch-server .sim-arrow {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #475569;
+      margin: 2px 0;
+    }
+    .ch-server .sim-caption {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+  </style>
 
-  <div class="grid-2">
-    <div class="card">
-      <span class="pill">核心技術堆疊</span>
-      <h3>後端服務與外部整合</h3>
+  <div class="sim-grid">
+    <div class="sim-panel">
+      <div class="sim-badge">Session 與金鑰</div>
       <ul>
-        <li><strong>Node.js + Express</strong>：提供帳號註冊登入、課表同步、點名 Session 與簽到 API</li>
-        <li><strong>MySQL（ble_mcu）</strong>：使用連線池管理持久化資料與報表查詢</li>
-        <li><strong>Nodemailer</strong>：發送 6 碼信箱驗證碼（5 分鐘有效），限制學校網域註冊</li>
-        <li><strong>例外與日誌</strong>：具備全域錯誤攔截與 error.log 紀錄，便於除錯</li>
+        <li>開點名建立 Session 與 8 碼 XOR 混淆金鑰</li>
+        <li>名單內每位學生配發獨立 6 碼靜態 OTP</li>
+        <li>已修好課表重複與名單對不齊問題</li>
+        <li>結束點名或逾 30 分鐘自動清理</li>
       </ul>
     </div>
 
-    <div class="card">
-      <span class="pill">資料庫設計</span>
-      <h3>ble_mcu 五張核心資料表</h3>
-      <ul>
-        <li><strong>user</strong>：儲存師生帳號、角色、信箱、密碼與裝置綁定欄位</li>
-        <li><strong>courses / course_students</strong>：維護課程資訊與修課學生名單關聯</li>
-        <li><strong>teacher_schedules</strong>：保存教師同步的課表與名單 JSON 資料</li>
-        <li><strong>check_in</strong>：記錄簽到明細，支援出席統計與 CSV 匯出</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- 第 2 頁：點名流程與防作弊修正 -->
-<section class="slide" data-slide="server-flow" data-notes="教師開始點名時會建立 Session，產生 Session ID、8 碼 XOR 混淆金鑰與每位學生獨立的 6 碼靜態 OTP。學生請求權杖時會嚴格比對修課名單，非本班學生直接回傳 403 拒絕，不再動態補發 OTP。">
-  <h1 class="t">伺服器｜點名權杖流程與防作弊修正</h1>
-  <div class="sub">Session 管理、靜態 OTP / XOR 混淆與名單對齊修復</div>
-
-  <div class="grid-2">
-    <div class="card">
-      <span class="pill">點名 Session 機制</span>
-      <h3>權杖派發與生命週期</h3>
-      <ul>
-        <li><strong>啟動點名</strong>：產生 16 字元 Session ID、8 位數 XOR 混淆金鑰與每位學生獨立 6 碼靜態 OTP</li>
-        <li><strong>權杖請求</strong>：核對修課名單；名單內回傳 OTP 與金鑰，非名單內回傳 <strong>HTTP 403</strong> 拒絕</li>
-        <li><strong>結束與清理</strong>：教師結束點名統計實到／應到並銷毀 Session，逾 30 分鐘自動清理</li>
-      </ul>
+    <div class="sim-stage" id="server-sim-stage">
+      <button type="button" class="sim-replay" id="server-replay-btn" title="重播流程">↻</button>
+      <div>
+        <div class="sim-box" id="server-box-db">
+          <strong>ble_mcu 名單與 Session</strong><br>
+          <span id="server-db-status">等待請求...</span>
+        </div>
+        <div class="sim-arrow" id="server-arrow-1">↕ 驗證學號與修課資格</div>
+        <div class="sim-box" id="server-box-res">
+          <strong>伺服器回應結果</strong><br>
+          <span id="server-res-status">尚未送出</span>
+        </div>
+      </div>
+      <div class="sim-caption">非本班學生直接回傳 403 拒絕，不再動態補發 OTP</div>
     </div>
 
-    <div class="card">
-      <span class="pill">實測與總審修復</span>
-      <h3>關鍵問題修正重點</h3>
+    <div class="sim-panel">
+      <div class="sim-badge blue">資料庫與限制</div>
       <ul>
-        <li><strong>名單與課程對齊</strong>：確保點名驗證名單與匯入課表一致，避免全班誤判非本班</li>
-        <li><strong>防重複與排序</strong>：同步同名課程沿用既有課程編號不長多餘後綴，並依啟動時間排序 Session</li>
-        <li><strong>簽到歸屬精準化</strong>：簽到紀錄綁定對應課程與學號，降低多堂或跨教師干擾</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- 第 3 頁：總審重點 — 系統限制與待修正項目 -->
-<section class="slide" data-slide="server-limits" data-notes="總審時我們也主動說明系統的邊界與待強化項目：包含密碼需改用雜湊儲存、記憶體 Session 重啟會遺失、多堂課同時點名的對應策略，以及遠端代簽等防弊邊界。">
-  <h1 class="t">伺服器｜系統限制與待修正項目</h1>
-  <div class="sub">總審防禦與架構邊界說明</div>
-
-  <div class="grid-2">
-    <div class="card">
-      <span class="pill">優先修正與資安強化</span>
-      <h3>後續補強方向</h3>
-      <ul>
-        <li><strong>密碼雜湊</strong>：目前密碼處理偏測試便利，後續需導入 bcrypt 等雜湊演算法</li>
-        <li><strong>裝置綁定與部署</strong>：目前預設寬鬆模式，正式啟用綁定時需處理換機重設與簽署變更</li>
-        <li><strong>多堂課並行</strong>：多堂課同時點名時，改為明確依課程或比對包含該學號的進行中 Session</li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <span class="pill">架構邊界說明</span>
-      <h3>現況限制與專有名詞</h3>
-      <ul>
-        <li><strong>記憶體暫存</strong>：活躍 Session 與緩衝資料存於記憶體，伺服器重啟後需重新發起</li>
-        <li><strong>代簽風險邊界</strong>：若學生將 OTP 與金鑰外傳仍可能有代簽風險，需搭配近距 BLE 驗證</li>
-        <li><strong>術語精準度</strong>：報告中統一使用「XOR 混淆」而非加密，防重放仰賴每次更換的 OTP</li>
+        <li>出席與帳號存入 MySQL（ble_mcu）</li>
+        <li>支援 CSV 報表匯出與 error.log 除錯</li>
+        <li>密碼雜湊與重啟 Session 遺失需補強</li>
+        <li>多堂課同時點名與代簽為已知邊界</li>
       </ul>
     </div>
   </div>
 </section>
-
-</main>
-</div></div>
-<script data-chapter-script>
-(()=>{
-  const root=document.querySelector('.ch-server');
-  // 本章互動程式寫在這裡
-})();
-</script>
-</body>
-</html>
