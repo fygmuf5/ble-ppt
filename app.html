@@ -3,40 +3,288 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>點名 App - BLE 點名系統</title>
+<title>App - BLE 點名系統</title>
 <!-- 單獨打開本檔可預覽本章；正式報告請開 index.html -->
 <link rel="stylesheet" href="style.css">
 <script src="deck.js"></script>
 <style>
 /* 本章專屬樣式：選擇器一律以 .ch-app 開頭 */
-/* .ch-app .example{...} */
+.ch-app h3{font-size:26px;color:var(--navy);font-weight:700}
+.ch-app p{font-size:19px;line-height:1.7}
+.ch-app .bl{list-style:disc;padding-left:1.2em;margin-top:14px}.ch-app .bl li{font-size:19px;line-height:1.6;margin-bottom:12px}
+.ch-app .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.ch-app .cols2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ch-app .ap-lbl{font-size:15px;font-weight:700;color:var(--slate);letter-spacing:1px}
+.ch-app .ap-step{height:340px;padding:30px;cursor:pointer;transition:transform .3s,background .3s,box-shadow .3s}
+.ch-app .ap-step h3{margin:24px 0 12px}
+.ch-app .ap-step.cur{transform:translateY(-8px);background:#fff;box-shadow:0 12px 28px rgba(20,33,61,.13)}
+.ch-app .ap-note{margin-top:24px;background:var(--tint2);border-radius:14px;padding:18px 24px;font-size:20px;display:flex;gap:16px;align-items:center}
+.ch-app .ap-note b{background:var(--navy);color:#fff;border-radius:999px;padding:3px 14px;font-size:15px}
+.ch-app .ap-c2{padding:30px;height:410px;display:flex;flex-direction:column;justify-content:center}
+.ch-app .ap-c2 h3{text-align:center}.ch-app .ap-c2 .bl{width:fit-content;margin:18px auto 0}.ch-app .ap-c2 .bl li{font-size:21px}
+.ch-app .ap-chips{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ch-app .ap-chip{border-radius:999px;padding:8px 16px;font-size:16px;font-weight:700;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.ch-app .ap-chip.show{opacity:1;transform:none}.ch-app .ap-chip.ok{background:#DDF3E4;color:#1B7A3A}.ch-app .ap-chip.no{background:#FDE3E4;color:#B3262B}
+.ch-app .ap-imp{display:grid;grid-template-columns:450px 1fr;gap:32px}
+.ch-app .ap-left{display:flex;flex-direction:column;gap:12px}
+.ch-app .ap-stp{display:flex;gap:18px;align-items:center;text-align:left;border:2px solid transparent;border-radius:16px;background:var(--tint);padding:14px 20px;transition:background .25s,border-color .25s,box-shadow .25s}
+.ch-app .ap-stp h3{font-size:21px}.ch-app .ap-stp.on{background:#fff;border-color:var(--navy);box-shadow:0 8px 22px rgba(20,33,61,.1)}
+.ch-app .ap-after{padding:18px 22px}.ch-app .ap-after .bl{margin-top:8px}.ch-app .ap-after .bl li{font-size:17px;margin-bottom:4px}
+.ch-app .ap-tt{position:relative;background:var(--tint);border-radius:18px;padding:22px;height:470px}
+.ch-app .ap-grid{display:grid;grid-template-columns:56px repeat(5,1fr);gap:8px;grid-auto-rows:78px;grid-template-rows:34px;position:relative}
+.ch-app .ap-dh{text-align:center;font-weight:700;color:var(--navy);font-size:17px;align-self:center}
+.ch-app .ap-rl{font-size:15px;color:var(--slate);align-self:center;text-align:center}
+.ch-app .ap-cell{background:#fff;border:2px solid #DCE3EC;border-radius:10px;transition:border-color .3s,background .3s}
+.ch-app .ap-tt.s1 .ap-c0,.ch-app .ap-tt.s2 .ap-c0,.ch-app .ap-tt.s3 .ap-c0{border-color:var(--blue);background:var(--tint2)}
+.ch-app .ap-c0{position:relative}.ch-app .ap-crs{position:absolute;left:-2px;right:-2px;top:-2px;height:254px;z-index:1;background:var(--green);color:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;font-weight:700;opacity:0;transform:scale(.85);transition:opacity .5s,transform .5s;text-align:center;padding:6px}
+.ch-app .ap-crs small{font-size:13px;font-weight:400;margin-top:4px}
+.ch-app .ap-tt.done .ap-crs{opacity:1;transform:none}
+.ch-app .ap-dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);background:#fff;border-radius:16px;padding:22px 30px;box-shadow:0 16px 40px rgba(20,33,61,.22);display:flex;flex-direction:column;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+.ch-app .ap-dlg b{background:var(--navy);color:#fff;border-radius:999px;padding:10px 26px;font-size:18px}
+.ch-app .ap-file{font-size:17px;background:var(--tint2);border-radius:10px;padding:8px 18px;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
+.ch-app .ap-tt.s2 .ap-dlg,.ch-app .ap-tt.s3 .ap-dlg{opacity:1;transform:translate(-50%,-50%)}
+.ch-app .ap-tt.s2 .ap-dlg b{animation:ap-pulse 1s ease-in-out infinite}
+.ch-app .ap-tt.s3 .ap-file{opacity:1;transform:none}.ch-app .ap-tt.done .ap-dlg{opacity:0}
+.ch-app #app-imRe,.ch-app #app-rlRe,.ch-app #app-flRe{position:absolute;top:10px;right:10px}
+.ch-app .ap-roll{display:grid;grid-template-columns:1fr 360px 1fr;gap:24px}.ch-app .ap-roll .card{padding:22px;height:450px;display:flex;flex-direction:column}
+.ch-app .ap-roll .bl{margin:auto;width:fit-content}.ch-app .ap-roll .bl li{font-size:20px}
+.ch-app .ap-hd{background:var(--navy);color:#fff;border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700}
+.ch-app .ap-stg{position:relative;background:#F6F8FB;border:1px solid #DCE3EC;border-radius:18px;height:450px}.ch-app #app-rollsvg{width:100%;height:100%;display:block}
+.ch-app .ap-man{display:grid;grid-template-columns:430px 1fr;gap:40px}.ch-app .ap-man .bl li{font-size:21px}
+.ch-app .ap-cnt{padding:24px 28px;margin-top:20px}.ch-app .ap-big{font-size:64px;font-weight:700;color:var(--teal);line-height:1.2}.ch-app .ap-big span{display:inline-block}
+.ch-app .ap-bar{height:12px;border-radius:6px;background:#DCE3EC;margin-top:10px;overflow:hidden}.ch-app .ap-bar i{display:block;height:100%;width:20%;background:var(--green);transition:width .4s}
+.ch-app .ap-mhd{display:flex;align-items:center;gap:12px;margin-bottom:16px}.ch-app .ap-mhd .hint{flex:1}
+.ch-app .ap-mhd .btn{padding:8px 18px;font-size:15px}
+.ch-app .ap-stus{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ch-app .ap-stu{position:relative;height:160px;border:2px solid transparent;border-radius:16px;background:var(--tint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:background .25s,border-color .25s,transform .25s}
+.ch-app .ap-stu:hover{transform:translateY(-4px)}.ch-app .ap-stu b{font-size:24px;color:var(--navy)}.ch-app .ap-stu span{font-size:16px;color:var(--slate)}
+.ch-app .ap-stu .ck{width:32px;height:32px;border-radius:50%;border:2px solid #B8C4D6;color:transparent;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:6px;transition:all .25s}
+.ch-app .ap-stu.on{background:#DDF3E4;border-color:var(--green)}.ch-app .ap-stu.on .ck{background:var(--green);border-color:var(--green);color:#fff}
+.ch-app .ap-heat{display:grid;grid-template-columns:450px 1fr;gap:36px}
+.ch-app .ap-heat>div:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center}.ch-app .ap-heat .bl{margin-top:0}.ch-app .ap-heat .bl li{font-size:21px}
+.ch-app .ap-hm{position:relative;height:470px;border-radius:18px;background-color:var(--navy);overflow:hidden;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:40px 40px}
+.ch-app .ap-lb{position:absolute;left:0;right:0;text-align:center;font-size:15px;color:#B8DDE3}
+.ch-app .ap-stat{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;z-index:2}
+.ch-app .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ED47A;margin-right:6px;animation:ap-blink 1.2s infinite}
+.ch-app .ap-pt{position:absolute;transform:translate(-50%,-50%);opacity:0;left:50%;top:50%;transition:left 1.4s ease,top 1.4s ease,opacity .5s}.ch-app .ap-pt.on{opacity:1}
+.ch-app .ap-pt::before{content:"";position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(22,184,196,.6),transparent 68%);animation:ap-breath 2.4s ease-in-out infinite}
+.ch-app .ap-pt .d{position:relative;width:18px;height:18px;border-radius:50%;background:#2ED47A;border:3px solid #fff}
+.ch-app .ap-pt .id{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-size:13px;color:#fff;white-space:nowrap}
+.ch-app .ap-flow{position:relative;background:#F6F8FB;border:1px solid #DCE3EC;border-radius:18px;padding:10px}.ch-app #app-flowsvg{width:100%;height:400px;display:block}
+.ch-app .ap-fmsg{margin-top:14px;font-size:20px;font-weight:700;color:var(--navy);min-height:30px;opacity:0;transition:opacity .5s}.ch-app .ap-fmsg.show{opacity:1}
+.ch-app .ap-dz{padding:28px;height:360px}
+.ch-app .ap-dz h3{margin:18px 0 0}.ch-app .ap-dz .bl li{font-size:18px}
+.ch-app .ap-row3{display:grid;grid-template-columns:1fr 80px 1fr;align-items:stretch;margin-bottom:18px}
+.ch-app .ap-prob{padding:20px 26px}.ch-app .ap-prob p{font-size:18px;margin-top:6px;line-height:1.5}
+.ch-app .ap-arr{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:var(--amber);opacity:.25;transition:opacity .4s}
+.ch-app .ap-sol{background:#DDF3E4;border-radius:16px;padding:20px 26px;display:flex;align-items:center;font-size:20px;color:var(--navy);opacity:0;transform:translateX(-28px);transition:opacity .5s,transform .5s}
+.ch-app .ap-row3.show .ap-sol{opacity:1;transform:none}.ch-app .ap-row3.show .ap-arr{opacity:1;animation:ap-nudge 1s ease-in-out 2}
+.ch-app .ap-other{background:#FFF3E0;border:2px solid var(--amber);border-radius:14px;padding:16px 24px;font-size:20px;font-weight:700;color:#A86512;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}.ch-app .ap-other.show{opacity:1;transform:none}
+@keyframes ap-pulse{50%{transform:scale(1.08);box-shadow:0 0 0 8px rgba(20,33,61,.12)}}
+@keyframes ap-breath{50%{transform:scale(1.18);opacity:.75}}@keyframes ap-blink{50%{opacity:.25}}@keyframes ap-nudge{50%{transform:translateX(10px)}}
+
+
+/* 覆寫原始置中設定：文字統一靠左上，登入與登出兩欄對齊 */
+.ch-app .ap-c2 {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+}
+.ch-app .ap-c2 h3 {
+  width: 100%;
+  text-align: left !important;
+  margin-top: 0;
+}
+.ch-app .ap-c2 > .bl {
+  width: 100% !important;
+  margin: 18px 0 0 !important;
+  padding-left: 1.2em;
+  align-self: flex-start;
+}
+.ch-app .ap-c2 .ap-chips {
+  width: 100%;
+  justify-content: flex-start !important;
+  margin-left: 0;
+}
+
+/* 點名左右欄文字靠左上 */
+.ch-app .ap-roll > .card {
+  align-items: flex-start;
+}
+.ch-app .ap-roll > .card > .bl {
+  width: 100% !important;
+  margin: 18px 0 0 !important;
+  padding-left: 1.2em;
+  align-self: flex-start;
+}
+
+/* 熱力圖左側說明文字靠左上 */
+.ch-app .ap-heat > div:first-child {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  text-align: left;
+}
+.ch-app .ap-heat > div:first-child > .bl {
+  width: 100%;
+  margin: 0 !important;
+  padding-left: 1.2em;
+}
+
 </style>
 </head>
 <body>
 <div id="viewport"><div id="stage">
-<main class="chapter ch-app" data-chapter="app" data-label="系統實作｜點名 App">
+<main class="chapter ch-app" data-chapter="app" data-label="App｜功能介紹">
 
-<!--
-  ▼ 在這裡加入本章的投影片，每一頁是一個 <section class="slide">。
-    - 標題用 <h1 class="t">，副標用 <div class="sub">
-    - 講稿寫在 data-notes="..."（按 N 顯示）
-    - 頁尾與頁碼會自動產生，不用自己寫
-    - 需要進入某頁時播放動畫：給該頁 data-slide="app-xxx"，再在下方 script 寫
-      Deck.onEnter('app-xxx', () => { ... });
-    - 元素 id 請用「app-」開頭，避免和其他章節撞名
--->
-<section class="slide" data-notes="">
-  <h1 class="t">點名 App</h1>
-  <div class="sub">此章節待補</div>
-  <div class="todo">這一章由 <b>黃裕程</b> 負責。<br>請直接編輯 <b>app.html</b>，共用的顏色、字型與元件寫在 <b>style.css</b>。</div>
+<section class="slide" data-slide="app-register" data-notes="註冊分三步：輸入學校信箱，取得並輸入驗證碼，最後設定密碼。系統只接受學校信箱，註冊時也會綁定手機的 Android ID。">
+<h1 class="t">註冊</h1>
+<div class="sub">以學校信箱完成註冊並綁定手機　<span class="hint">（點步驟可單獨強調）</span></div>
+<div class="cols3"><div class="card ap-step in" style="animation-delay:0.0s"><span class="ic" style="width:64px;height:64px;background:var(--blue);font-size:30px;font-weight:700">1</span><h3>輸入學校信箱</h3><p>學生：輸入 8 碼學號<br>教師：使用教師信箱<br><span class="hint">（自動判別信箱網域）</span></p></div><div class="card ap-step in" style="animation-delay:0.1s"><span class="ic" style="width:64px;height:64px;background:var(--teal);font-size:30px;font-weight:700">2</span><h3>取得驗證碼</h3><p>系統寄出 6 碼驗證碼到學校信箱<br>5 分鐘內輸入才有效</p></div><div class="card ap-step in" style="animation-delay:0.2s"><span class="ic" style="width:64px;height:64px;background:var(--green);font-size:30px;font-weight:700">3</span><h3>設定密碼並完成</h3><p>密碼輸入兩次確認<br>同時綁定手機 Android ID</p></div></div><div class="ap-note in" style="animation-delay:.3s"><b>注意</b>只接受學校信箱，其他信箱會被拒絕。</div>
+</section>
+<section class="slide" data-slide="app-login" data-notes="學生只輸入學號，App 會自動判斷身份，登入後下次免重新登入。帳號綁定手機，換手機要向校方清除綁定才能重新綁定。">
+<h1 class="t">登入與登出</h1>
+<div class="sub">登入狀態保存與裝置綁定</div>
+<div class="cols2"><div class="card ap-c2 in"><h3>登入</h3><ul class="bl"><li>學生只需輸入學號</li><li>依信箱網域前的文字自動判斷學生或教師身份</li><li>登入狀態會保存，下次開啟免重新登入</li></ul></div><div class="card ap-c2 in" style="animation-delay:.1s"><h3>登出與裝置綁定</h3><ul class="bl"><li>右上角選單即可登出</li><li>帳號綁定登入的手機</li><li>換手機登入會被拒絕，需向校方要求清除綁定後重新綁定</li></ul><div class="ap-chips"><span class="ap-chip ok">本人手機 ✓ 登入成功</span><span class="ap-chip no">他人手機 ✕ 拒絕登入</span></div></div></div>
+</section>
+<section class="slide" data-slide="app-import" data-notes="老師在課表選時段，按匯入課程，再選學生名單檔。匯入後課程會出現在課表上，並同步到伺服器。目前每堂課第一次都要手動匯入。">
+<h1 class="t">匯入課程</h1>
+<div class="sub">三個步驟建立課表　<span class="hint">（點左側步驟可跳到該步）</span></div>
+<div class="ap-imp"><div class="ap-left"><button class="ap-stp in" style="animation-delay:0.0s"><span class="ic" style="width:52px;height:52px;background:var(--amber);font-size:24px;font-weight:700">1</span><h3>在課表上選取時段</h3></button><button class="ap-stp in" style="animation-delay:0.08s"><span class="ic" style="width:52px;height:52px;background:var(--amber);font-size:24px;font-weight:700">2</span><h3>按「匯入課程」</h3></button><button class="ap-stp in" style="animation-delay:0.16s"><span class="ic" style="width:52px;height:52px;background:var(--amber);font-size:24px;font-weight:700">3</span><h3>選擇該課程的學生名單檔</h3></button><div class="card ap-after in"><div class="ap-lbl">匯入之後</div><ul class="bl"><li>課程立即出現在課表上</li><li>名單人數與檔案一致</li><li>課表與名單同步到伺服器</li><li>可刪除課程</li></ul></div></div><div class="ap-tt" id="app-tt"><div class="ap-grid"><div></div><div class="ap-dh">週一</div><div class="ap-dh">週二</div><div class="ap-dh">週三</div><div class="ap-dh">週四</div><div class="ap-dh">週五</div><div class="ap-rl">01</div><div class="ap-cell ap-c0"><div class="ap-crs">成果展 Demo 課程<small>01–03 節</small></div></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-rl">02</div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-rl">03</div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-rl">04</div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div><div class="ap-cell"></div></div><div class="ap-dlg"><b>匯入課程</b><span class="ap-file">📄 學生名單檔</span></div><button class="btn icon" id="app-imRe" title="重播"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg></button></div></div>
+</section>
+<section class="slide" data-slide="app-roll" data-notes="老師按開始點名後開始接收廣播，學生只要按立即簽到。簽到成功或失敗的原因會即時顯示在老師端的列表。不在名單內的學生會顯示簽到失敗，而且不會發出廣播。每次點名都會重新產生 OTP，舊封包不能重複使用。">
+<h1 class="t">點名</h1>
+<div class="sub">老師開始點名，學生一鍵簽到</div>
+<div class="ap-roll"><div class="card in"><div class="ap-hd">老師端</div><ul class="bl"><li>按「開始點名」後接收簽到廣播</li><li>即時列表顯示成功或失敗原因</li><li>即時顯示出席人數與百分比</li><li>按「停止並回傳」上傳出席紀錄</li></ul></div><div class="ap-stg in" style="animation-delay:.1s"><svg id="app-rollsvg" viewBox="0 0 360 440"></svg><button class="btn icon" id="app-rlRe" title="重播"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg></button></div><div class="card in" style="animation-delay:.2s"><div class="ap-hd" style="background:var(--blue)">學生端</div><ul class="bl"><li>只需按「立即簽到」</li><li>不在此課名單內或尚未開始點名：會顯示簽到失敗，且不發出廣播</li><li>簽到資料以藍牙廣播送給老師</li></ul></div></div><div class="hint" style="margin-top:14px">每次點名重新產生 OTP 與混淆遮罩，舊封包無法重複使用</div>
+</section>
+<section class="slide" data-slide="app-manual" data-notes="如果學生沒辦法用手機簽到，老師可以在學生名單直接勾選，統計會同步更新。畫面上的姓名與學號是示意資料，可以點卡片試試看。">
+<h1 class="t">手動補簽</h1>
+<div class="sub">無法使用手機簽到時由老師補點</div>
+<div class="ap-man"><div><ul class="bl"><li>教師在「學生名單」直接勾選學生，也可全選</li><li>適用無法使用手機簽到的學生</li><li>勾選後立即標示為出席，統計同步更新</li></ul><div class="card ap-cnt in"><div class="ap-lbl">已出席</div><div class="ap-big"><span id="app-mnN">1</span> / 5</div><div class="ap-bar"><i id="app-mnBar"></i></div></div></div><div><div class="ap-mhd"><span class="hint">學生名單（綠色＝已出席，點卡片切換）</span><button class="btn" id="app-mnAll">全選</button><button class="btn" id="app-mnClr">清除</button></div><div class="ap-stus"><button class="ap-stu in" style="animation-delay:0.0s"><b>張煜晨</b><span>12360305</span><i class="ck">✓</i></button><button class="ap-stu in on" style="animation-delay:0.07s"><b>吳宗銘</b><span>12360596</span><i class="ck">✓</i></button><button class="ap-stu in" style="animation-delay:0.14s"><b>黃裕程</b><span>12360615</span><i class="ck">✓</i></button><button class="ap-stu in" style="animation-delay:0.21000000000000002s"><b>呂紹揚</b><span>12360651</span><i class="ck">✓</i></button><button class="ap-stu in" style="animation-delay:0.28s"><b>蕭宏均</b><span>12363033</span><i class="ck">✓</i></button></div></div></div>
+</section>
+<section class="slide" data-slide="app-heatmap" data-notes="三台樹莓派接收學生廣播的訊號強度，再用三邊測量估算座標，約每五秒更新一次。圖上的點是示意。">
+<h1 class="t">教室熱力圖</h1>
+<div class="sub">以訊號強度估算學生的大致位置　<span class="hint">（圖為示意資料）</span></div>
+<div class="ap-heat"><div><ul class="bl"><li>三台樹莓派接收學生廣播的訊號強度（RSSI）</li><li>三邊測量估算每位學生的座標</li><li>點名期間約每 5 秒更新一次</li><li>顯示已定位人數與應到人數</li></ul></div><div class="ap-hm in"><div class="ap-lb" style="top:12px">教室後方</div><div class="ap-lb" style="bottom:12px">講台</div><div class="ap-stat"><span class="live"></span>已定位 2 / 應到 5</div><div class="ap-pt" id="app-hmA"><div class="d"></div><span class="id">12360596</span></div><div class="ap-pt" id="app-hmB"><div class="d"></div><span class="id">12360000</span></div></div></div>
+</section>
+<section class="slide" data-slide="app-flow" data-notes="流程分四步。一，老師開始點名，伺服器產生遮罩與全班 OTP。二，學生按簽到，取得自己的 OTP 與遮罩。三，學生用藍牙單向廣播，內容經過 XOR 混淆。四，老師端還原並比對，相符才登記出席，最後上傳紀錄。">
+<h1 class="t">藍牙點名原理：整體流程</h1>
+<div class="sub">伺服器、學生 App、老師 App 如何互動　<span class="hint">（自動依序播放 ① → ④）</span></div>
+<div class="ap-flow in"><svg id="app-flowsvg" viewBox="0 0 1000 380"></svg><button class="btn icon" id="app-flRe" title="重播"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg></button></div><div class="ap-fmsg" id="app-flowmsg"></div>
+</section>
+<section class="slide" data-notes="用廣播不用連線，是因為手機能同時連線的裝置有限。OTP 每次重新產生，所以舊封包不能重播。RSSI 定位是附加功能，和點名各自獨立。">
+<h1 class="t">藍牙點名的設計重點</h1>
+<div class="sub">為什麼用廣播、OTP 與 RSSI</div>
+<div class="cols3"><div class="card ap-dz in" style="animation-delay:0.0s"><span class="ic" style="width:60px;height:60px;background:var(--teal)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12s.45 2.1 1.17 2.83zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12s-.45 2.1-1.17 2.83zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42A7.94 7.94 0 0 1 20 12M6.35 6.35 4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65"/></svg></span><h3>廣播而非連線</h3><ul class="bl"><li>學生只單向廣播，不與老師手機配對</li><li>不受手機藍牙連線數量限制</li><li>近百人也能同時簽到</li></ul></div><div class="card ap-dz in" style="animation-delay:0.1s"><span class="ic" style="width:60px;height:60px;background:var(--red)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2"/></svg></span><h3>動態 OTP＋XOR</h3><ul class="bl"><li>每次點名重新產生遮罩與 OTP</li><li>學號不以明文出現在封包</li><li>點名結束即銷毀，舊封包失效</li></ul></div><div class="card ap-dz in" style="animation-delay:0.2s"><span class="ic" style="width:60px;height:60px;background:var(--blue)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m20.5 3-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5M15 19l-6-2.11V5l6 2.11z"/></svg></span><h3>RSSI 距離估算</h3><ul class="bl"><li>訊號越強代表距離越近</li><li>三台接收端搭配三邊量測估算座標</li><li>屬附加功能，與點名獨立運作</li></ul></div></div>
+</section>
+<section class="slide" data-slide="app-limits" data-notes="目前有兩個限制：課程要手動匯入，以及看不到過往點名紀錄。未來可以串接學校官網或 Moodle 自動取得課程名單，並新增紀錄查詢。其他方向還有 iOS 版本。">
+<h1 class="t">目前的限制與改善方向</h1>
+<div class="sub">現況的不便與未來的做法</div>
+<div class="ap-row3"><div class="card ap-prob"><h3>課程需手動匯入</h3><p>老師首次使用時，要自己匯入每堂課程的學生名單</p></div><div class="ap-arr">→</div><div class="ap-sol"><b>串接學校官網或 Moodle，自動取得課程與修課名單</b></div></div><div class="ap-row3"><div class="card ap-prob"><h3>無法查詢過往紀錄</h3><p>老師與學生都看不到以前的點名紀錄</p></div><div class="ap-arr">→</div><div class="ap-sol"><b>新增紀錄查詢：老師看全班出缺席，學生看自己的出席</b></div></div><div class="ap-other" id="app-other">其他方向：開發 iOS 版本</div><div style="margin-top:14px"><button class="btn icon" id="app-lmRe" title="重播"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg></button></div>
 </section>
 
 </main>
 </div></div>
 <script data-chapter-script>
 (()=>{
-  const root=document.querySelector('.ch-app');
-  // 本章互動程式寫在這裡
+const root=document.querySelector('.ch-app');
+const $=id=>document.getElementById('app-'+id);
+const NS='http://www.w3.org/2000/svg';
+function Seq(){let t=[];return{at(f,ms){t.push(setTimeout(f,ms))},stop(){t.forEach(clearTimeout);t=[]}}}
+function el(tag,a,p,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);if(txt!=null)e.textContent=txt;return e}
+const fadeIn=(e,d=350)=>e.animate([{opacity:0},{opacity:1}],{duration:d,fill:'forwards'});
+function ring(p,x,y,r0,r1,col,d=1000){const c=el('circle',{cx:x,cy:y,r:r0,fill:'none',stroke:col,'stroke-width':2.5},p);c.animate([{r:r0,opacity:.9},{r:r1,opacity:0}],{duration:d,easing:'ease-out'}).onfinish=()=>c.remove()}
+function pill(p,label,col){const g=el('g',{opacity:0},p),w=label.length*14+26;el('rect',{x:-w/2,y:-15,width:w,height:30,rx:8,fill:col},g);el('text',{x:0,y:5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#fff'},g,label);return g}
+function fly(g,x0,y0,x1,y1,d){g.style.opacity=1;g.animate([{transform:`translate(${x0}px,${y0}px)`,opacity:0},{transform:`translate(${x0}px,${y0}px)`,opacity:1,offset:.12},{transform:`translate(${x1}px,${y1}px)`,opacity:1,offset:.88},{transform:`translate(${x1}px,${y1}px)`,opacity:0}],{duration:d,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>g.remove()}
+
+/* 註冊：三步驟依序強調 */
+const steps=[...root.querySelectorAll('.ap-step')];let rg=Seq();
+const regSet=i=>steps.forEach((s,k)=>s.classList.toggle('cur',k===i));
+steps.forEach((s,i)=>s.onclick=()=>{rg.stop();regSet(i)});
+Deck.onEnter('app-register',()=>{rg.stop();regSet(-1);steps.forEach((s,i)=>rg.at(()=>regSet(i),700+i*1100))});
+
+/* 登入：裝置綁定結果 */
+const chips=[...root.querySelectorAll('.ap-chip')];let lg=Seq();
+Deck.onEnter('app-login',()=>{lg.stop();chips.forEach(c=>c.classList.remove('show'));chips.forEach((c,i)=>lg.at(()=>c.classList.add('show'),800+i*900))});
+
+/* 匯入課程 */
+const tt=$('tt'),stp=[...root.querySelectorAll('.ap-stp')];let im=Seq();
+function imSet(n){tt.className='ap-tt'+(n?' s'+Math.min(n,3):'')+(n===4?' done':'');stp.forEach((b,i)=>b.classList.toggle('on',n>0&&i===Math.min(n,3)-1))}
+function imPlay(){im.stop();imSet(0);[1,2,3,4].forEach((n,i)=>im.at(()=>imSet(n),400+i*1300))}
+stp.forEach((b,i)=>b.onclick=()=>{im.stop();imSet(i+1);if(i===2)im.at(()=>imSet(4),1300)});
+$('imRe').onclick=imPlay;Deck.onEnter('app-import',imPlay);
+
+/* 點名示意 */
+const rs=$('rollsvg');let rl=Seq();
+function rollPlay(){
+  rl.stop();rs.innerHTML='';
+  el('rect',{x:100,y:12,width:160,height:210,rx:16,fill:'#14213D'},rs);el('rect',{x:108,y:24,width:144,height:186,rx:6,fill:'#fff'},rs);
+  const cnt=el('text',{x:180,y:48,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#14213D'},rs,'出席 0 / 5（0%）');
+  el('text',{x:180,y:244,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#14213D'},rs,'老師端');
+  el('rect',{x:130,y:300,width:100,height:130,rx:14,fill:'#1F6FEB'},rs);el('rect',{x:137,y:312,width:86,height:106,rx:5,fill:'#fff'},rs);
+  el('text',{x:70,y:372,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#14213D'},rs,'學生端');
+  const who=el('text',{x:180,y:334,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#14213D'},rs,'');
+  const bad=el('text',{x:180,y:358,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#E5484D'},rs,'');
+  const btn=el('rect',{x:146,y:376,width:68,height:30,rx:15,fill:'#16B8C4'},rs);el('text',{x:180,y:396,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#fff'},rs,'立即簽到');
+  const ev=[['吳宗銘',1],['呂紹揚',1],['蕭宏均',1],['非本班學生',0]];let ok=0,row=0;
+  ev.forEach(([n,good],i)=>{
+    rl.at(()=>{who.textContent=n;bad.textContent='';btn.animate([{opacity:1},{opacity:.4},{opacity:1}],{duration:300});ring(rs,180,391,14,40,'#16B8C4',500)},500+i*2000);
+    rl.at(()=>{
+      if(!good){bad.textContent='簽到失敗（不在名單）';ring(rs,180,391,14,40,'#E5484D',600);return}
+      ring(rs,180,300,20,110,'#16B8C4',1000);ring(rs,180,300,20,150,'#16B8C4',1300);
+      const g=pill(rs,'學號|OTP','#16B8C4');fly(g,180,290,180,170,900);
+    },900+i*2000);
+    rl.at(()=>{
+      if(!good)return;
+      ok++;const y=62+row*30;row++;const g=el('g',{opacity:0},rs);
+      el('text',{x:122,y,'font-size':14,'font-weight':700,fill:'#2DA44E'},g,'✓ '+n);fadeIn(g);
+      cnt.textContent=`出席 ${ok} / 5（${ok*20}%）`;
+    },1900+i*2000);
+  });
+}
+$('rlRe').onclick=rollPlay;Deck.onEnter('app-roll',rollPlay);
+
+/* 手動補簽 */
+const stu=[...root.querySelectorAll('.ap-stu')];
+function mnUpd(){const n=stu.filter(s=>s.classList.contains('on')).length,e=$('mnN');e.textContent=n;$('mnBar').style.width=n/stu.length*100+'%';e.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:300})}
+stu.forEach(s=>s.onclick=()=>{s.classList.toggle('on');mnUpd()});
+$('mnAll').onclick=()=>{stu.forEach(s=>s.classList.add('on'));mnUpd()};
+$('mnClr').onclick=()=>{stu.forEach(s=>s.classList.remove('on'));mnUpd()};
+$('mnBar').style.width='20%';
+
+/* 熱力圖：每數秒更新位置 */
+const pts=[[$('hmA'),32,52],[$('hmB'),66,70]];let hmT=null;
+function hmMove(first){pts.forEach(([e,x,y])=>{const j=first?0:(Math.random()-.5)*9,k=first?0:(Math.random()-.5)*9;e.style.left=(x+j)+'%';e.style.top=(y+k)+'%'})}
+Deck.onEnter('app-heatmap',()=>{
+  clearInterval(hmT);pts.forEach(([e])=>e.classList.remove('on'));hmMove(true);
+  pts.forEach(([e],i)=>setTimeout(()=>e.classList.add('on'),500+i*500));
+  const sl=root.querySelector('[data-slide="app-heatmap"]');
+  hmT=setInterval(()=>{if(sl.classList.contains('active'))hmMove()},3000);
+});
+
+/* 整體流程動畫 */
+const fs=$('flowsvg');let fl=Seq();
+function flowPlay(){
+  fl.stop();fs.innerHTML='';$('flowmsg').classList.remove('show');
+  const df=el('defs',{},fs);const mk=el('marker',{id:'app-ah',markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},df);el('path',{d:'M0,0 L8,4 L0,8 z',fill:'#F2A33A'},mk);
+  const box=(x,y,w,h,c,t,s)=>{el('rect',{x,y,width:w,height:h,rx:14,fill:c},fs);el('text',{x:x+w/2,y:y+h/2+(s?-2:7),'text-anchor':'middle','font-size':20,'font-weight':700,fill:'#fff'},fs,t);if(s)el('text',{x:x+w/2,y:y+h/2+22,'text-anchor':'middle','font-size':14,fill:'#BFE3EA'},fs,s)};
+  box(200,10,600,70,'#14213D','後端伺服器','產生遮罩與 OTP、保存出席紀錄');box(40,270,250,86,'#1F6FEB','學生 App');box(710,270,250,86,'#0E8F99','老師 App');
+  const L=[[780,80,780,262],[210,80,210,262],[290,313,706,313],[870,262,870,80]];
+  const lines=L.map(([a,b,c,d])=>el('line',{x1:a,y1:b,x2:c,y2:d,stroke:'#C9D3E0','stroke-width':4,'marker-end':'url(#app-ah)'},fs));
+  const T=[[772,200,'end','① 開始點名：產生全班的OTP、遮罩',16],[222,150,'start','② 按「立即簽到」，取得自己的 OTP跟遮罩',16],[498,300,'middle','③ BLE 廣播（單向、不連線）',17],[882,175,'start','④ 上傳出席紀錄',15]];
+  const lab=T.map(([x,y,a,t,s])=>{const e=el('text',{x,y,'text-anchor':a,'font-size':s,'font-weight':700,fill:'#14213D',opacity:0},fs,t);return e});
+  const sub=el('text',{x:498,y:350,'text-anchor':'middle','font-size':15,fill:'#5B6B82',opacity:0},fs,'內容：學號|OTP，經 XOR 混淆');
+  const on=i=>{lines[i].setAttribute('stroke','#F2A33A');fadeIn(lab[i])};
+  fl.at(()=>{on(0);fly(pill(fs,'遮罩＋全班 OTP','#14213D'),780,80,780,262,1100)},500);
+  fl.at(()=>{on(1);fly(pill(fs,'OTP＋遮罩','#1F6FEB'),210,80,210,262,1100)},2100);
+  fl.at(()=>{on(2);fadeIn(sub);ring(fs,165,313,30,110,'#16B8C4',1100);fly(pill(fs,'學號|OTP（XOR）','#16B8C4'),290,313,706,313,1400)},3700);
+  fl.at(()=>{const m=$('flowmsg');m.textContent='老師端用同一組遮罩還原，學號與 OTP 都相符才登記出席';m.classList.add('show')},5300);
+  fl.at(()=>{on(3);fly(pill(fs,'出席紀錄','#0E8F99'),870,262,870,80,1100)},6200);
+}
+$('flRe').onclick=flowPlay;Deck.onEnter('app-flow',flowPlay);
+
+
+/* 目前的限制與改善方向 */
+const rows=[...root.querySelectorAll('.ap-row3'),$('other')];let lm=Seq();
+function lmPlay(){lm.stop();rows.forEach(r=>r.classList.remove('show'));rows.forEach((r,i)=>lm.at(()=>r.classList.add('show'),700+i*1000))}
+$('lmRe').onclick=lmPlay;Deck.onEnter('app-limits',lmPlay);
 })();
 </script>
 </body>
