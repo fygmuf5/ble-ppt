@@ -9,34 +9,158 @@
 <script src="deck.js"></script>
 <style>
 /* 本章專屬樣式：選擇器一律以 .ch-server 開頭 */
-.ch-server .server-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 14px;
+.ch-server h3 {
+  font-size: 25px;
+  color: var(--navy);
+  font-weight: 700;
+  margin: 0 0 12px;
 }
-.ch-server .server-card {
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 16px 18px;
-}
-.ch-server .server-card h3 {
-  margin: 0 0 10px 0;
-  font-size: 1.08rem;
-}
-.ch-server .server-card ul {
+.ch-server p {
+  font-size: 19px;
+  line-height: 1.7;
   margin: 0;
-  padding-left: 20px;
-  line-height: 1.65;
 }
-.ch-server .server-pill {
+.ch-server .bl {
+  list-style: disc;
+  padding-left: 1.2em;
+  margin-top: 12px;
+}
+.ch-server .bl li {
+  font-size: 19px;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+.ch-server .cols2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+.ch-server .sv-card {
+  padding: 28px;
+  min-height: 390px;
+}
+.ch-server .sv-tag {
   display: inline-block;
-  padding: 2px 10px;
+  background: var(--navy);
+  color: #fff;
   border-radius: 999px;
-  font-size: 0.85rem;
-  background: #e2e8f0;
-  margin-bottom: 8px;
+  padding: 4px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.ch-server .sv-tag.blue {
+  background: var(--blue);
+}
+.ch-server .sv-tag.teal {
+  background: var(--teal);
+}
+.ch-server .sv-note {
+  margin-top: 22px;
+  background: var(--tint2);
+  border-radius: 14px;
+  padding: 16px 22px;
+  font-size: 19px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.ch-server .sv-note b {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 14px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* 第二頁：三欄互動區（仿 app-roll 視覺風格） */
+.ch-server .sv-sim-wrap {
+  display: grid;
+  grid-template-columns: 1fr 370px 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+.ch-server .sv-side {
+  padding: 22px 24px;
+  min-height: 410px;
+}
+.ch-server .sv-side .bl li {
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.ch-server .sv-stg {
+  position: relative;
+  background: #F6F8FB;
+  border: 1px solid #DCE3EC;
+  border-radius: 18px;
+  min-height: 410px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ch-server .sv-re {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.ch-server .sv-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.ch-server .sv-btns .btn {
+  padding: 6px 14px;
+  font-size: 14px;
+}
+.ch-server .sv-box {
+  background: #fff;
+  border: 2px solid #DCE3EC;
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-align: center;
+  transition: border-color .3s, background .3s, transform .3s;
+}
+.ch-server .sv-box strong {
+  display: block;
+  font-size: 17px;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+.ch-server .sv-box span {
+  font-size: 15px;
+  color: var(--slate);
+}
+.ch-server .sv-box.ok {
+  border-color: var(--green);
+  background: #DDF3E4;
+}
+.ch-server .sv-box.ok span {
+  color: #1B7A3A;
+  font-weight: 700;
+}
+.ch-server .sv-box.no {
+  border-color: var(--red);
+  background: #FDE3E4;
+}
+.ch-server .sv-box.no span {
+  color: #B3262B;
+  font-weight: 700;
+}
+.ch-server .sv-mid-arr {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--amber);
+  margin: 10px 0;
+}
+.ch-server .sv-foot-tip {
+  margin-top: 14px;
+  font-size: 17px;
+  color: var(--slate);
 }
 </style>
 </head>
@@ -44,87 +168,122 @@
 <div id="viewport"><div id="stage">
 <main class="chapter ch-server" data-chapter="server" data-label="系統實作｜伺服器">
 
-<!-- 第 1 頁：伺服器在做什麼？架構與資料庫 -->
-<section class="slide" data-slide="server-arch" data-notes="大家好，我負責的是伺服器端。簡單來說，伺服器就是整套點名系統的『大腦跟帳本』：它用 Node.js 搭配 MySQL 資料庫，負責記住老師的課表、修課名單，還有每次點名的紀錄。學生註冊時也會寄學校信箱驗證碼，確認是銘傳的帳號；出錯時也有 error.log 可以追查，不會整包黑箱。">
-  <h1 class="t">伺服器｜系統的「大腦與帳本」</h1>
-  <div class="sub">負責管帳號、管名單、管點名狀態與存簽到紀錄</div>
+<!-- 第 1 頁：伺服器在做什麼？ -->
+<section class="slide" data-slide="server-overview" data-notes="我負責的是伺服器端，你可以把它想成整套點名系統的『大腦跟帳本』。後端用 Node.js 搭配 MySQL 資料庫 ble_mcu，負責接住 App 的請求、管課表跟修課名單，也存每次的簽到紀錄；學生註冊時會寄學校信箱驗證碼，出錯也有 error.log 可以查。">
+  <h1 class="t">伺服器：系統的「大腦與帳本」</h1>
+  <div class="sub">負責管帳號、管課表名單、控管點名狀態與存簽到紀錄</div>
 
-  <div class="server-grid-2">
-    <div class="server-card">
-      <span class="server-pill">後端怎麼搭起來的</span>
+  <div class="cols2">
+    <div class="card sv-card in" style="animation-delay:0.0s">
+      <span class="sv-tag">後端怎麼運作</span>
       <h3>Node.js + Express + MySQL</h3>
-      <ul>
-        <li><strong>API 服務</strong>：接住 App 的登入、同步課表、點名與簽到請求</li>
-        <li><strong>資料庫（ble_mcu）</strong>：把帳號、課表與簽到明細穩穩存下來</li>
+      <ul class="bl">
+        <li><strong>RESTful API</strong>：處理註冊登入、課表同步、點名與簽到</li>
+        <li><strong>資料庫（ble_mcu）</strong>：穩定保存帳號、課表與出席紀錄</li>
         <li><strong>信箱驗證</strong>：寄送 6 碼驗證碼（5 分鐘有效），確認學校身分</li>
-        <li><strong>錯誤紀錄</strong>：有 error.log 留存異常，方便除錯與追問題</li>
+        <li><strong>除錯日誌</strong>：具備例外攔截與 error.log，出問題好追查</li>
       </ul>
     </div>
 
-    <div class="server-card">
-      <span class="server-pill">資料怎麼分類存</span>
+    <div class="card sv-card in" style="animation-delay:0.1s">
+      <span class="sv-tag blue">資料怎麼分類存</span>
       <h3>五張核心資料表</h3>
-      <ul>
-        <li><strong>user</strong>：記住老師與學生帳號、身分與裝置資訊</li>
-        <li><strong>courses / course_students</strong>：記住「哪一堂課」有「哪些學生」</li>
-        <li><strong>teacher_schedules</strong>：存老師同步過來的課表與名單</li>
-        <li><strong>check_in</strong>：存每次成功簽到的紀錄，可匯出 CSV 報表</li>
+      <ul class="bl">
+        <li><strong>user</strong>：存師生帳號、角色、信箱與裝置綁定資訊</li>
+        <li><strong>courses / course_students</strong>：建立課程與修課學生名單關聯</li>
+        <li><strong>teacher_schedules</strong>：保存教師同步的課表與名單資料</li>
+        <li><strong>check_in</strong>：記錄每次出席，支援統計與 CSV 匯出</li>
       </ul>
     </div>
   </div>
+
+  <div class="sv-note in" style="animation-delay:0.2s">
+    <b>一句話總結</b>
+    App 負責藍牙廣播、掃描與操作畫面；伺服器負責把關名單、發放金鑰與存紀錄。
+  </div>
 </section>
 
-<!-- 第 2 頁：點名怎麼防作弊？我們修了哪些坑 -->
-<section class="slide" data-slide="server-flow" data-notes="點名開始時，伺服器會開一場 Session，發給本班學生各自的 6 碼一次性密碼 OTP，再加上一組 8 碼 XOR 混淆金鑰，讓廣播訊號不容易被直接看懂或亂套用。不是這堂課的學生來要密碼，伺服器會直接拒絕（403），不會亂給。測試時我們也踩過幾個坑，像是同名課表同步會重複長出課程、名單對不齊導致全班變非本班，這些都已經修好了，點名結束或超過 30 分鐘也會自動清掉。">
-  <h1 class="t">伺服器｜點名流程與踩坑修復</h1>
+<!-- 第 2 頁：點名流程、防作弊與踩坑修復 -->
+<section class="slide" data-slide="server-flow" data-notes="點名開始時，伺服器會建立 Session，發給本班學生各自的 6 碼靜態 OTP，再加上一組 8 碼 XOR 混淆金鑰。如果學生不在名單內，伺服器會直接回傳 403 拒絕，不會亂給。實測時我們也修了幾個關鍵問題：像是名單對不齊導致全班變非本班、同名課程重複建出，還有點名結束或逾 30 分鐘自動清理。">
+  <h1 class="t">伺服器：名單核對與踩坑修復</h1>
   <div class="sub">只發給本班、用完即清，並修掉實測時遇到的同步與名單問題</div>
 
-  <div class="server-grid-2">
-    <div class="server-card">
-      <span class="server-pill">點名怎麼運作</span>
-      <h3>發密碼、核名單、定時清</h3>
-      <ul>
-        <li><strong>開點名</strong>：建立 Session，產生 6 碼靜態 OTP 與 8 碼 XOR 混淆金鑰</li>
-        <li><strong>核對名單</strong>：只給本班學生；非本班直接擋掉（HTTP 403）</li>
-        <li><strong>收尾清理</strong>：結束點名就銷毀狀態，超過 30 分鐘也會自動清掉</li>
+  <div class="sv-sim-wrap">
+    <div class="card sv-side in" style="animation-delay:0.0s">
+      <span class="sv-tag">點名與金鑰</span>
+      <h3>Session 控管</h3>
+      <ul class="bl">
+        <li>開點名建立 Session，產生 8 碼 XOR 混淆金鑰</li>
+        <li>名單內每位學生配發獨立 6 碼靜態 OTP</li>
+        <li>非本班直接回傳 <strong>403</strong> 拒絕，不再動態補發</li>
+        <li>結束點名或逾 30 分鐘自動銷毀狀態</li>
       </ul>
     </div>
 
-    <div class="server-card">
-      <span class="server-pill">我們修好了什麼</span>
-      <h3>實測抓出的關鍵問題</h3>
-      <ul>
-        <li><strong>修好「全班變非本班」</strong>：讓點名驗證名單跟匯入課表對齊</li>
-        <li><strong>修好「課程一直重複長出來」</strong>：同名課程同步時沿用原本編號</li>
-        <li><strong>修好「點名時間與簽到歸屬」</strong>：依啟動時間抓 Session，簽到綁定課程</li>
+    <div class="sv-stg in" style="animation-delay:0.1s">
+      <button class="btn icon sv-re" id="server-rlRe" title="重播">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg>
+      </button>
+
+      <div>
+        <div class="sv-box" id="server-box-roster">
+          <strong>修課名單與 Session 核對</strong>
+          <span id="server-roster-txt">等待學生請求權杖...</span>
+        </div>
+
+        <div class="sv-mid-arr" id="server-arr-txt">↕ 伺服器比對學號與課程資格</div>
+
+        <div class="sv-box" id="server-box-result">
+          <strong>伺服器回應</strong>
+          <span id="server-result-txt">尚未驗證</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sv-btns">
+          <button class="btn" id="server-btn-ok">測本班學生</button>
+          <button class="btn" id="server-btn-no">測非本班學生</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card sv-side in" style="animation-delay:0.2s">
+      <span class="sv-tag teal">實測修復重點</span>
+      <h3>我們修好了什麼</h3>
+      <ul class="bl">
+        <li><strong>名單對齊</strong>：修好「全班變非本班」的驗證落差</li>
+        <li><strong>防重複建課</strong>：同名課程同步沿用既有編號</li>
+        <li><strong>時間與歸屬</strong>：依啟動時間抓 Session，簽到綁定課程</li>
       </ul>
     </div>
   </div>
+
+  <div class="sv-foot-tip">每次點名重新產生 OTP 與混淆金鑰，非本班學生直接拒絕。</div>
 </section>
 
-<!-- 第 3 頁：總審誠實說 — 還有哪些限制與下一步 -->
-<section class="slide" data-slide="server-limits" data-notes="最後也要跟大家說明目前系統的限制跟下一步。像是密碼目前為了方便測試還沒做雜湊加密、Session 放記憶體如果伺服器重啟會不見，還有多堂課同時點名或學生把密碼外傳代簽，這些都是防弊邊界。報告裡我們也把『XOR 加密』改稱『XOR 混淆』，講法更精準。">
-  <h1 class="t">伺服器｜系統限制與下一步補強</h1>
-  <div class="sub">清楚標示目前邊界，讓系統更安全、更穩健</div>
+<!-- 第 3 頁：系統限制與下一步補強 -->
+<section class="slide" data-slide="server-limits" data-notes="最後也把系統目前的限制跟下一步講清楚。像是密碼目前為了方便測試還沒做雜湊加密、Session 放記憶體如果伺服器重啟會不見，還有多堂課同時點名或學生把密碼外傳代簽，都是我們有意識到的邊界。報告裡我們也把『XOR 加密』改稱『XOR 混淆』，讓技術說明更準確。">
+  <h1 class="t">伺服器：系統限制與下一步補強</h1>
+  <div class="sub">誠實說明現況邊界，讓防弊與系統穩定度更完整</div>
 
-  <div class="server-grid-2">
-    <div class="server-card">
-      <span class="server-pill">後續要再加強的</span>
+  <div class="cols2">
+    <div class="card sv-card in" style="animation-delay:0.0s">
+      <span class="sv-tag">後續優先補強</span>
       <h3>資安與多堂課情境</h3>
-      <ul>
-        <li><strong>密碼保護</strong>：後續要改成雜湊儲存（如 bcrypt），不能明文或測試寫法</li>
-        <li><strong>多堂課同時點名</strong>：改成更精準依課程或修課名單比對進行中的點名</li>
-        <li><strong>裝置綁定</strong>：正式上線前要處理換機重設與 App 簽署變更</li>
+      <ul class="bl">
+        <li><strong>密碼雜湊</strong>：後續需導入雜湊機制（如 bcrypt），避免明文或測試寫法</li>
+        <li><strong>多堂課同時點名</strong>：改為明確依課程或比對包含該學號的進行中 Session</li>
+        <li><strong>裝置綁定與部署</strong>：正式上線前需處理換機重設與 App 簽署變更</li>
       </ul>
     </div>
 
-    <div class="server-card">
-      <span class="server-pill">現況限制與專有名詞</span>
-      <h3>我們知道的系統邊界</h3>
-      <ul>
-        <li><strong>重啟會清掉 Session</strong>：進行中點名放記憶體，伺服器重啟需重開</li>
-        <li><strong>代簽防線</strong>：若密碼外傳仍可能有代簽風險，需靠近距藍牙把關</li>
-        <li><strong>用語更精準</strong>：統一稱「XOR 混淆」，防重放主要靠每次換新 OTP</li>
+    <div class="card sv-card in" style="animation-delay:0.1s">
+      <span class="sv-tag blue">架構邊界說明</span>
+      <h3>我們知道的限制與術語</h3>
+      <ul class="bl">
+        <li><strong>重啟會遺失 Session</strong>：活躍 Session 存於記憶體，伺服器重啟需重開</li>
+        <li><strong>外傳代簽風險</strong>：若學生將 OTP 與金鑰外傳仍可能有代簽風險</li>
+        <li><strong>術語精準化</strong>：統一稱「XOR 混淆」，防重放主要靠每次換新 OTP</li>
       </ul>
     </div>
   </div>
@@ -134,8 +293,60 @@
 </div></div>
 <script data-chapter-script>
 (()=>{
-  const root=document.querySelector('.ch-server');
-  // 本章互動程式寫在這裡
+  const root = document.querySelector('.ch-server');
+  const boxRoster = document.getElementById('server-box-roster');
+  const boxResult = document.getElementById('server-box-result');
+  const rosterTxt = document.getElementById('server-roster-txt');
+  const resultTxt = document.getElementById('server-result-txt');
+  const arrTxt = document.getElementById('server-arr-txt');
+  const btnOk = document.getElementById('server-btn-ok');
+  const btnNo = document.getElementById('server-btn-no');
+  const reBtn = document.getElementById('server-rlRe');
+
+  let timers = [];
+  function clearT() {
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+  }
+
+  function showCase(isValid) {
+    clearT();
+    boxRoster.className = 'sv-box';
+    boxResult.className = 'sv-box';
+    rosterTxt.textContent = isValid ? '學號 12360596 查詢名單中...' : '非本班學號查詢名單中...';
+    resultTxt.textContent = '伺服器核對中...';
+    arrTxt.textContent = '↕ 核對課程名單與進行中 Session';
+
+    timers.push(setTimeout(() => {
+      if (isValid) {
+        boxRoster.classList.add('ok');
+        rosterTxt.textContent = '✓ 在本次課程修課名單內';
+        boxResult.classList.add('ok');
+        resultTxt.textContent = '200 OK：核發 6 碼 OTP + 8 碼 XOR 金鑰';
+        arrTxt.textContent = '↓ 允許廣播簽到並綁定 course_id';
+      } else {
+        boxRoster.classList.add('no');
+        rosterTxt.textContent = '✕ 不在本次課程修課名單內';
+        boxResult.classList.add('no');
+        resultTxt.textContent = '403 Forbidden：拒絕核發，不補發 OTP';
+        arrTxt.textContent = '✕ 阻擋非本班請求';
+      }
+    }, 550));
+  }
+
+  function autoDemo() {
+    clearT();
+    showCase(true);
+    timers.push(setTimeout(() => showCase(false), 2600));
+  }
+
+  if (btnOk) btnOk.onclick = () => showCase(true);
+  if (btnNo) btnNo.onclick = () => showCase(false);
+  if (reBtn) reBtn.onclick = autoDemo;
+  if (window.Deck && typeof Deck.onEnter === 'function') {
+    Deck.onEnter('server-flow', autoDemo);
+  }
+  autoDemo();
 })();
 </script>
 </body>
