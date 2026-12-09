@@ -9,26 +9,575 @@
 <script src="deck.js"></script>
 <style>
 /* 本章專屬樣式：選擇器一律以 .ch-location 開頭 */
-/* .ch-location .example{...} */
+.ch-location h3 {
+  font-size: 24px;
+  color: var(--navy);
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+.ch-location p {
+  font-size: 19px;
+  line-height: 1.7;
+  margin: 0;
+}
+.ch-location .bl {
+  list-style: disc;
+  padding-left: 1.2em;
+  margin-top: 10px;
+}
+.ch-location .bl li {
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 9px;
+}
+.ch-location .cols2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.ch-location .l-zone {
+  min-height: 400px;
+}
+
+/* 第一章：原理 */
+.ch-location .goal {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+}
+.ch-location .goal .card {
+  flex: 1;
+  padding: 18px 22px;
+}
+.ch-location .goal .k {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 1px;
+}
+.ch-location .goal .v {
+  font-size: 19px;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.ch-location .l-card {
+  padding: 22px 24px;
+}
+.ch-location .l-tag {
+  display: inline-block;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 13px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.ch-location .l-tag.blue { background: var(--blue); }
+.ch-location .l-tag.teal { background: var(--teal); }
+.ch-location .l-card .bl li { font-size: 17px; margin-bottom: 7px; }
+
+.ch-location .formula {
+  background: var(--tint);
+  border-radius: 14px;
+  padding: 14px 20px;
+  font-family: "Cambria Math", "Latin Modern Math", "Times New Roman", serif;
+  font-size: 21px;
+  line-height: 1.6;
+  color: var(--navy);
+  margin-top: 10px;
+}
+.ch-location .formula em { font-style: italic; }
+.ch-location .formula.error { background: var(--tint2); color: var(--red); }
+.ch-location .formula .cap {
+  display: block;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--slate);
+  margin-top: 6px;
+}
+.ch-location .where { font-size: 16px; color: var(--slate); line-height: 1.7; margin-top: 8px; }
+
+/* 三邊定位示意圖 */
+.ch-location .tril {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #F6F8FB;
+  border: 1px solid #DCE3EC;
+  border-radius: 14px;
+}
+.ch-location .tril svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ch-location .tril .lbl {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  background: #fff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+/* 流程圖 */
+.ch-location .l-flow {
+  display: grid;
+  grid-template-columns: 1fr 26px 1fr;
+  gap: 0;
+  margin-top: 6px;
+}
+.ch-location .l-flow .node {
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.45;
+  border: 2px solid #DCE3EC;
+  background: #fff;
+}
+.ch-location .l-flow .node b { display: block; font-size: 17px; color: var(--navy); }
+.ch-location .l-flow .node small { color: var(--slate); font-size: 13px; }
+.ch-location .l-flow .node.hl { border-color: var(--teal); background: #E6F9FB; }
+.ch-location .l-flow .ar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--slate);
+  font-size: 20px;
+}
+.ch-location .l-flow .full { grid-column: 1 / -1; }
+.ch-location .l-flow .down {
+  text-align: center;
+  color: var(--slate);
+  font-size: 17px;
+  line-height: 1;
+  margin: 6px 0;
+}
+.ch-location .l-flow .ctr { text-align: center; }
+.ch-location .l-flow .spacer { display: none; }
+
+/* 表格 */
+.ch-location table.lt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  margin-top: 8px;
+}
+.ch-location table.lt th,
+.ch-location table.lt td {
+  border-bottom: 1px solid #DCE3EC;
+  padding: 6px 10px;
+  text-align: center;
+}
+.ch-location table.lt th {
+  background: var(--tint);
+  color: var(--navy);
+  font-weight: 700;
+}
+.ch-location table.lt tr.total td {
+  font-weight: 700;
+  color: var(--navy);
+  border-top: 2px solid var(--navy);
+  background: #F6F8FB;
+}
+.ch-location table.lt td.hi { color: var(--red); font-weight: 700; }
+.ch-location table.lt td.best { color: var(--green); font-weight: 700; }
+.ch-location table.lt td.lft { text-align: left; }
+.ch-location .l-tbl { padding: 14px 18px; }
+.ch-location .l-tbl th, .ch-location .l-tbl td { padding: 5px 8px; font-size: 15px; }
+
+.ch-location .legend {
+  font-size: 16px;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+.ch-location .legend span {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+/* 圖片 */
+.ch-location figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ch-location figure img {
+  display: block;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.ch-location figcaption {
+  font-size: 14px;
+  color: var(--slate);
+  margin-top: 8px;
+  text-align: center;
+}
+.ch-location .wide img { max-height: 318px; width: auto; }
+.ch-location .wide figcaption { margin-top: 4px; }
+
+/* 重點數字 */
+.ch-location .big-num {
+  display: flex;
+  gap: 22px;
+  margin-top: 10px;
+}
+.ch-location .big-num .card {
+  flex: 1;
+  padding: 16px 12px;
+  text-align: center;
+}
+.ch-location .big-num .n {
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.1;
+}
+.ch-location .big-num .n.bad { color: var(--red); }
+.ch-location .big-num .n.good { color: var(--green); }
+.ch-location .big-num .d { font-size: 15px; color: var(--slate); margin-top: 4px; }
+
+.ch-location .l-note {
+  margin-top: 14px;
+  background: var(--tint2);
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.ch-location .l-note b { color: var(--navy); }
+
+.ch-location .l-foot-tip {
+  margin-top: 12px;
+  font-size: 17px;
+  color: var(--slate);
+}
 </style>
 </head>
 <body>
 <div id="viewport"><div id="stage">
 <main class="chapter ch-location" data-chapter="location" data-label="系統實作｜定位系統">
 
-<!--
-  ▼ 在這裡加入本章的投影片，每一頁是一個 <section class="slide">。
-    - 標題用 <h1 class="t">，副標用 <div class="sub">
-    - 講稿寫在 data-notes="..."（按 N 顯示）
-    - 頁尾與頁碼會自動產生，不用自己寫
-    - 需要進入某頁時播放動畫：給該頁 data-slide="location-xxx"，再在下方 script 寫
-      Deck.onEnter('location-xxx', () => { ... });
-    - 元素 id 請用「location-」開頭，避免和其他章節撞名
--->
-<section class="slide" data-notes="">
-  <h1 class="t">定位系統</h1>
-  <div class="sub">此章節待補</div>
-  <div class="todo">這一章由 <b>蕭宏均</b> 負責。<br>請直接編輯 <b>location.html</b>，共用的顏色、字型與元件寫在 <b>style.css</b>。</div>
+<!-- ========== 01 定位系統在做什麼 ========== -->
+<section class="slide" data-slide="location-overview" data-notes="我負責的是定位系統。它要解決的問題很單純：學生坐在教室哪裡？做法是用三台樹莓派收手機發出的藍牙封包，從訊號強度換算距離，再用三邊定位算出座標。重點是把「量測」和「計算」分開：現場設備只負責收封包，換算距離和估座標都放在伺服器端的定位程式，所以之後調模型參數不用跑到教室重裝設備。">
+  <h1 class="t">定位系統：從藍牙訊號到教室座位</h1>
+  <div class="sub">三台接收端收 RSSI → 換算距離 → 三邊定位求座標</div>
+
+  <div class="goal">
+    <div class="card in" style="animation-delay:0s">
+      <div class="k">接收</div>
+      <div class="v">三台樹莓派執行 <b>get_rssi.py</b>，接收手機的 BLE 廣播</div>
+    </div>
+    <div class="card in" style="animation-delay:.08s">
+      <div class="k">傳輸</div>
+      <div class="v">經 <b>MQTT over TLS</b> 上報裝置 ID、RSSI 與時間</div>
+    </div>
+    <div class="card in" style="animation-delay:.16s">
+      <div class="k">計算</div>
+      <div class="v">伺服器端定位程式負責距離換算與座標估計</div>
+    </div>
+  </div>
+
+  <div class="cols2" style="margin-top:22px">
+    <div class="card l-card in" style="animation-delay:.22s">
+      <span class="l-tag">分工原則</span>
+      <h3>量測擺在現場，計算擺在伺服器</h3>
+      <ul class="bl">
+        <li>感測器只做<b>量測與轉送</b>，不做距離換算</li>
+        <li>調整模型參數不必更動教室現場的設備</li>
+        <li>感測器啟動時登記各自座標，部署後位置固定</li>
+      </ul>
+    </div>
+    <div class="card l-card in" style="animation-delay:.3s">
+      <span class="l-tag blue">封包怎麼認人</span>
+      <h3>靠封包內容本身對應學號</h3>
+      <ul class="bl">
+        <li>App 把「學號 + OTP」以 session 的 XOR 金鑰混淆後放進 Service Data</li>
+        <li>點名伺服器把金鑰與「學號 → OTP」對照表交給定位程式，再經 broker 發給感測器</li>
+        <li>定位程式比對 OTP 才納入計算，避免解出錯誤學號污染他人位置</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 RSSI → 距離 ========== -->
+<section class="slide" data-slide="location-rssi" data-notes="第一步是把訊號強度換成距離。RSSI 會隨著距離變遠而變弱，用無線電波傳播的對數模型，只要先知道參考距離下的強度、以及路徑損耗指數 η，就能反推距離。η 通常在 2 到 4 之間，但每個場地、甚至每台裝置的天線都不一樣，所以我們不直接套用理論值，而是自己量一組數據、用最小平方法擬合出來，右邊這頁就是實測結果，三台接收端最後分別是 2.37、3.13、2.54。">
+  <h1 class="t">原理一：把訊號強度換成距離</h1>
+  <div class="sub">RSSI 隨距離變弱 → 用傳播模型反推距離</div>
+
+  <div class="cols2">
+    <div>
+      <div class="card l-card in" style="animation-delay:0s">
+        <span class="l-tag">無線電波傳播模型</span>
+        <div class="formula">
+          <em>d</em><sub>i</sub> = <em>d</em><sub>0</sub> × 10<sup>(<em>RSS</em><sub>i0</sub> − <em>RSS</em><sub>i</sub>) / 10<em>η</em></sup>
+          <span class="cap">d₀ = 1 m（參考距離）、RSS<sub>i0</sub> = 參考距離下的訊號強度、η = 路徑損耗指數</span>
+        </div>
+        <div class="where">
+          <b>η</b> 通常在 2～4 之間，但會隨場地與天線而不同 → <b>必須自己量</b><br>
+          做法：收集各距離的 RSSI，再用<b>最小平方法</b>估出最佳 η
+        </div>
+      </div>
+
+      <div class="l-note in" style="animation-delay:.12s">
+        <b>為什麼不用理論值？</b> 實際環境有 Wi-Fi 干擾、人體遮蔽與放置高度差異，同一距離的 RSSI 會差上數 dBm。
+      </div>
+    </div>
+
+    <figure class="in" style="animation-delay:.18s">
+      <img src="img/location-fig8.png" alt="三台接收端的距離–RSSI 量測值與擬合曲線" style="max-height:400px">
+      <figcaption>圖 4-8　三台接收端各自的距離–RSSI 擬合曲線</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ========== 03 三邊定位 ========== -->
+<section class="slide" data-slide="location-trilateration" data-notes="有了三台接收端各自算出的距離，就可以做三邊定位。把三台接收端當成三個圓心，距離就是半徑，理論上三個圓會交在同一點，那就是手機位置。數學上把三條圓方程式兩兩相減，就能把二次項消掉，得到 x 和 y 的線性解——第一個式子直接解 x，代回第二個式子解 y。實務上三圓不會完美交於一點，所以結果會有誤差，這也正是後面實驗要量的東西。">
+  <h1 class="t">原理二：三邊定位求座標</h1>
+  <div class="sub">三個圓交於一點，兩兩相減化為線性方程直接解</div>
+
+  <div class="cols2" style="grid-template-columns:.85fr 1.15fr;align-items:start">
+    <div class="in" style="animation-delay:0s">
+      <div class="tril">
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- 三圓 -->
+          <circle cx="60" cy="40" r="72" fill="none" stroke="#1F6FEB" stroke-width="2" stroke-dasharray="6 5" opacity=".55"/>
+          <circle cx="260" cy="40" r="107" fill="none" stroke="#16B8C4" stroke-width="2" stroke-dasharray="6 5" opacity=".55"/>
+          <circle cx="60" cy="160" r="85" fill="none" stroke="#F2A33A" stroke-width="2" stroke-dasharray="6 5" opacity=".6"/>
+          <!-- 接收端 -->
+          <rect x="52" y="32" width="16" height="16" rx="3" fill="#14213D"/>
+          <rect x="252" y="32" width="16" height="16" rx="3" fill="#14213D"/>
+          <rect x="52" y="152" width="16" height="16" rx="3" fill="#14213D"/>
+          <!-- 交點 -->
+          <circle cx="152" cy="105" r="9" fill="#E5484D"/>
+          <circle cx="152" cy="105" r="15" fill="none" stroke="#E5484D" stroke-width="2" opacity=".45"/>
+        </svg>
+        <span class="lbl" style="left:17%;top:12%">A (0,0)</span>
+        <span class="lbl" style="left:90%;top:12%">B (p,0)</span>
+        <span class="lbl" style="left:17%;top:88%">C (q,r)</span>
+        <span class="lbl" style="left:48%;top:52.5%;color:#E5484D">手機 (x,y)</span>
+      </div>
+      <div class="legend">
+        <span style="background:#1F6FEB"></span>圓半徑 = 估出的距離 <em>e</em><br>
+        <span style="background:#E5484D"></span>三圓交點 = 估計位置
+      </div>
+    </div>
+
+    <div class="in" style="animation-delay:.12s">
+      <div class="card l-card">
+        <span class="l-tag">三條圓方程式</span>
+        <div class="formula" style="font-size:18px;padding:10px 18px">
+          <em>e</em><sup>2</sup> = <em>x</em><sup>2</sup> + <em>y</em><sup>2</sup><br>
+          <em>f</em><sup>2</sup> = (<em>x</em> − <em>p</em>)<sup>2</sup> + <em>y</em><sup>2</sup><br>
+          <em>g</em><sup>2</sup> = (<em>x</em> − <em>q</em>)<sup>2</sup> + (<em>y</em> − <em>r</em>)<sup>2</sup>
+        </div>
+        <span class="l-tag teal" style="margin-top:14px">兩兩相減 → 線性解</span>
+        <div class="formula" style="font-size:20px;padding:12px 18px">
+          <em>x</em> = (<em>e</em><sup>2</sup> − <em>f</em><sup>2</sup> + <em>p</em><sup>2</sup>) / 2<em>p</em><br>
+          <em>y</em> = (<em>e</em><sup>2</sup> − <em>g</em><sup>2</sup> + <em>q</em><sup>2</sup> + <em>r</em><sup>2</sup>) / 2<em>r</em> − (<em>q</em>/<em>r</em>)<em>x</em>
+        </div>
+      </div>
+      <div class="where">發送端：(x, y)　　接收端 A(0,0)、B(p,0)、C(q,r)　　距離：e、f、g</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 Kalman 濾波 ========== -->
+<section class="slide" data-slide="location-kalman" data-notes="但在做三邊定位之前，RSSI 必須先處理，因為它非常吵——同一個位置連續量測，強度可以跳動 10 到 20 dBm，靠近 Wi-Fi 基地台更嚴重。所以我們先取最近 5 筆讀值做滑動視窗，再過一個 Kalman 濾波器，輸出平滑後的 RSSI 才拿去換距離。參數 q、r、p 都放在設定檔，可以隨場地調整。要強調的是，Kalman 只能讓跳動變穩，修不了『整組都偏掉』的系統性誤差，所以後面的誤差分析會把這兩種分開來看。">
+  <h1 class="t">先濾波，再定位</h1>
+  <div class="sub">RSSI 雜訊大 → 滑動視窗 + Kalman → 平滑後才換距離</div>
+
+  <div class="cols2" style="grid-template-columns:1.15fr .85fr;align-items:start">
+    <div>
+      <div class="l-flow in" style="animation-delay:0s">
+        <div class="node"><b>原始 RSSI</b><small>同位置可跳 10～20 dBm</small></div>
+        <div class="ar">→</div>
+        <div class="node"><b>滑動視窗</b><small>保留最近 5 筆，來一筆丟一筆</small></div>
+        <div class="full down">↓</div>
+        <div class="node hl full"><b>Kalman 濾波</b><small>輸出平滑後的 RSSI 估計值；每筆只做一次小更新</small></div>
+        <div class="full down">↓</div>
+        <div class="node full"><b>代入傳播模型 → 距離 → 三邊定位</b><small>平滑值才進入定位計算</small></div>
+      </div>
+      <div class="l-note in" style="animation-delay:.12s">
+        <b>能力邊界：</b>濾波讓同一位置的讀值更穩定，但若三台接收端的距離都偏離真值，解出的座標仍會整組平移。
+      </div>
+    </div>
+
+    <div class="card l-card in" style="animation-delay:.16s">
+      <span class="l-tag">參數設定</span>
+      <h3>集中在設定檔</h3>
+      <table class="lt">
+        <tr><th>參數</th><th>意義</th><th>值</th></tr>
+        <tr><td>q</td><td class="lft">過程雜訊</td><td>0.01</td></tr>
+        <tr><td>r</td><td class="lft">量測雜訊</td><td>1.0</td></tr>
+        <tr><td>p</td><td class="lft">初始估計誤差</td><td>1.0</td></tr>
+      </table>
+      <ul class="bl" style="margin-top:14px">
+        <li>可依場地量測調整，不必改程式</li>
+        <li>Wi-Fi 干擾、人體遮蔽是主要雜訊來源</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 實驗布置 ========== -->
+<section class="slide" data-slide="location-setup" data-notes="接著看實驗。三台接收端放在 2 公尺乘 2 公尺的正方形三個角落，離地大約 1 公尺，跟手機差不多高。發送端我們選了五個測試點 A 到 E，每一點重複 12 到 16 次，總共 73 次定位。誤差的定義就是每次估出來的座標跟真實座標的直線距離。左下角補充一下延遲：每輪掃描 3 秒、間隔 2 秒，所以座標大約每 5 秒更新一次。">
+  <h1 class="t">實驗布置：五個測試點、73 次定位</h1>
+  <div class="sub">接收端固定在三個角落，只在測試點上重複量測</div>
+
+  <figure class="wide in" style="animation-delay:0s">
+    <img src="img/location-exp7.png" alt="五個測試點的重複定位結果">
+    <figcaption>圖 4-9　五個測試點的重複定位結果（× 為估計值，○ 為真實位置；E 點超出範圍的結果亦保留繪出）</figcaption>
+  </figure>
+
+  <div class="big-num in" style="animation-delay:.12s;margin-top:6px">
+    <div class="card"><div class="n">2 × 2 m</div><div class="d">測試範圍，接收端在三個角落</div></div>
+    <div class="card"><div class="n">5 點</div><div class="d">A ～ E，含中心與靠邊位置</div></div>
+    <div class="card"><div class="n">73 次</div><div class="d">每點重複 12～16 次，誤差 = 估計值與真實座標的直線距離</div></div>
+    <div class="card"><div class="n">≈ 5 s</div><div class="d">掃描 3 s + 間隔 2 s，約每 5 秒更新一次座標</div></div>
+  </div>
+</section>
+
+<!-- ========== 06 未套邊界 ========== -->
+<section class="slide" data-slide="location-raw" data-notes="先看沒有做任何處理的結果。全部 73 次的平均誤差是 0.78 公尺，但這個數字其實被 E 點拉高了。B、C、D 三點都在 0.3 公尺上下，A 點 0.85，E 點則是 2.43，最大還跳到 6.57 公尺，而且 12 次裡有 7 次直接跳到測試空間外面。這也是為什麼『全部』的標準差會到 1.11，比任何單一點都高，因為它同時混進了很準的點跟跳很遠的點。">
+  <h1 class="t">未套用邊界：平均 0.78 m，但被 E 點嚴重拉高</h1>
+  <div class="sub">全部 73 次都採計；B、C、D 其實相當準，問題集中在 E</div>
+
+  <div class="cols2" style="grid-template-columns:1.15fr .85fr;align-items:start">
+    <div class="card l-tbl in" style="animation-delay:0s">
+      <table class="lt">
+        <tr><th>測試點</th><th>次數</th><th>平均誤差</th><th>中位數</th><th>最大誤差</th><th>標準差</th></tr>
+        <tr><td>A</td><td>16</td><td>0.85</td><td>0.80</td><td>1.26</td><td>0.20</td></tr>
+        <tr><td>B</td><td>16</td><td class="best">0.26</td><td>0.27</td><td>0.29</td><td class="best">0.04</td></tr>
+        <tr><td>C</td><td>16</td><td>0.41</td><td>0.39</td><td>0.58</td><td>0.09</td></tr>
+        <tr><td>D</td><td>13</td><td>0.28</td><td>0.28</td><td>0.45</td><td>0.10</td></tr>
+        <tr><td>E</td><td>12</td><td class="hi">2.43</td><td>2.12</td><td class="hi">6.57</td><td>2.01</td></tr>
+        <tr class="total"><td>全部</td><td>73</td><td>0.78</td><td>0.38</td><td>6.57</td><td>1.11</td></tr>
+      </table>
+      <div class="where" style="font-size:14px">單位：公尺。未剔除任何一次，E 點跳出空間的估計值也一併計入。</div>
+    </div>
+
+    <div>
+      <div class="big-num in" style="animation-delay:.1s;flex-direction:column">
+        <div class="card"><div class="n bad">0.78 m</div><div class="d">全部 73 次平均誤差</div></div>
+        <div class="card"><div class="n bad">2.43 m</div><div class="d">E 點平均，最大 6.57 m</div></div>
+      </div>
+      <div class="l-note in" style="animation-delay:.18s">
+        <b>為什麼「全部」標準差 1.11 反而最高？</b><br>
+        E 點 12 次有 <b>7 次跳出測試空間</b>（x 達 3.92、5.57 m），把整體變異一起拉大。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 07 系統性偏移 ========== -->
+<section class="slide" data-slide="location-bias" data-notes="這頁是整個實驗最關鍵的發現：誤差主要不是『亂跳』，而是『整組偏掉』。以 A 點來說，它的估計值幾乎整組往左下方平移，y 方向平均偏了 0.62 公尺，但 y 方向的標準差只有 0.02——也就是每次量的結果幾乎一樣，只是整體位置錯。C 點、D 點也是類似情況。這種固定方向的偏移，來源是三台接收端校準曲線或擺放的固定距離誤差，不是隨機雜訊，所以 Kalman 濾波對它無效。">
+  <h1 class="t">誤差主要來自「系統性偏移」，不是跳動</h1>
+  <div class="sub">同一點的各次結果很集中，卻整體平移 → 濾波修不了</div>
+
+  <div class="cols2" style="margin-top:6px">
+    <div class="card l-card in" style="animation-delay:0s">
+      <span class="l-tag">A 點：平移最明顯</span>
+      <h3>y 方向平均偏 −0.62 m</h3>
+      <table class="lt">
+        <tr><th>方向</th><th>平均偏移</th><th>標準差</th></tr>
+        <tr><td>x</td><td>−0.45 m</td><td>—</td></tr>
+        <tr><td>y</td><td class="hi">−0.62 m</td><td class="best">0.02 m</td></tr>
+      </table>
+      <ul class="bl">
+        <li>A 點整組平移到約 (−0.45, −1.12)</li>
+        <li>y 方向幾乎每次都一樣 → 是偏移，不是雜訊</li>
+        <li>平均誤差 0.85 m，最大 1.26 m</li>
+      </ul>
+    </div>
+
+    <div class="card l-card in" style="animation-delay:.1s">
+      <span class="l-tag blue">其他點的方向</span>
+      <h3>同一個現象、不同方向</h3>
+      <ul class="bl">
+        <li><b>C 點</b>：整組平移到 (-1.13, -1.38)，誤差主要來自 y 方向</li>
+        <li><b>D 點</b>：整組平移到 (-0.75, -1.09)，x 偏 −0.25 m，y 方向標準差僅 0.01 m</li>
+        <li><b>B 點</b>：平均誤差 0.26 m，是三台中表現最好的</li>
+      </ul>
+      <div class="where">來源：接收端校準曲線差異、擺放位置與高度造成的固定距離誤差。</div>
+    </div>
+  </div>
+
+  <div class="l-note in" style="animation-delay:.2s">
+    <b>結論：</b>Kalman 只能收斂隨機跳動；固定的距離偏移會讓三台估出的距離同時偏掉，解出的座標便整組平移 → 必須靠<b>校準</b>或<b>擺放一致</b>改善。
+  </div>
+</section>
+
+<!-- ========== 08 邊界規則 ========== -->
+<section class="slide" data-slide="location-boundary" data-notes="因為 E 點有明顯跳到空間外的無效估計，我們在分析時加了一條邊界規則：估計位置只要落在 2 公尺乘 2 公尺的測試區域外就剔除，換下一次定位取代，App 也只看最後一次通過檢查的位置。這條規則是在看到結果之後才定的，但它不對個別測試點做判斷，五個點都套同一個邊界。套下去之後，A 剔除 1 次、E 剔除 7 次，全部平均誤差從 0.78 降到 0.46 公尺。">
+  <h1 class="t">邊界規則：剔除跳出範圍的無效估計</h1>
+  <div class="sub">落在 2 m × 2 m 外即剔除，五個測試點適用同一標準</div>
+
+  <div class="cols2" style="grid-template-columns:1.15fr .85fr;align-items:start">
+    <div class="card l-tbl in" style="animation-delay:0s">
+      <table class="lt">
+        <tr><th>測試點</th><th>採計次數</th><th>平均誤差</th><th>中位數</th><th>最大誤差</th><th>標準差</th></tr>
+        <tr><td>A</td><td>15</td><td>0.82</td><td>0.78</td><td>1.11</td><td>0.17</td></tr>
+        <tr><td>B</td><td>16</td><td class="best">0.26</td><td>0.27</td><td>0.29</td><td class="best">0.04</td></tr>
+        <tr><td>C</td><td>16</td><td>0.41</td><td>0.38</td><td>0.58</td><td>0.09</td></tr>
+        <tr><td>D</td><td>13</td><td>0.28</td><td>0.28</td><td>0.45</td><td>0.10</td></tr>
+        <tr><td>E</td><td>5</td><td>0.67</td><td>0.40</td><td>1.24</td><td>0.45</td></tr>
+        <tr class="total"><td>全部</td><td>65</td><td>0.46</td><td>0.34</td><td>1.24</td><td>0.27</td></tr>
+      </table>
+      <div class="where" style="font-size:14px">邊界：x、y 介於 −2～0 m。與上表相比，A 剔除 1 次、E 剔除 7 次。</div>
+    </div>
+
+    <div>
+      <div class="big-num in" style="animation-delay:.1s">
+        <div class="card"><div class="n good">0.78 → 0.46 m</div><div class="d">平均誤差（邊界後 65 次）</div></div>
+      </div>
+      <div class="big-num in" style="animation-delay:.14s;margin-top:14px">
+        <div class="card"><div class="n">0.39～0.53</div><div class="d">公尺，0.46 m 的 95% 信賴區間</div></div>
+      </div>
+      <div class="l-note in" style="animation-delay:.18s">
+        <b>但改善幾乎全來自 E 點。</b><br>
+        E 的 12 次有 7 次被捨棄；A 點 0.85 m 的偏移、E 點剩下 5 次的離散，都不是規則能解決的。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 09 結論 ========== -->
+<section class="slide" data-slide="location-conclusion" data-notes="最後做個總結。0.46 公尺這個數字，代表的是『系統顯示出合理座標時』的準確度，不是每次定位都這麼準——E 點有超過一半的更新其實被邊界擋下來了。以教室每格大約 0.25 公尺來看，0.46 公尺差不多是兩個座位的距離，所以 App 只能呈現大致位置，不能判斷學生坐在哪一排。而且我們的測試只在 2 公尺乘 2 公尺的範圍做，只占 8 公尺乘 8 公尺教室的大約 1/16，範圍變大之後，偏移和誤差預期會更明顯，這是後續要補強的地方。">
+  <h1 class="t">結論：夠用於「大致位置」，還不足以精確判位</h1>
+  <div class="sub">0.46 m 是「有顯示合理座標時」的準確度，不是每次定位的保證</div>
+
+  <div class="goal" style="margin-top:14px">
+    <div class="card in" style="animation-delay:0s">
+      <div class="k">已達成</div>
+      <div class="v">三台接收端 + 自製 App 可完成端到端定位；RSSI 濾波後 B、C、D 點誤差約 0.3 m</div>
+    </div>
+    <div class="card in" style="animation-delay:.08s">
+      <div class="k">限制</div>
+      <div class="v">主要誤差是系統性偏移；E 點約六成估計跳出範圍；更新率約每 5 秒一次</div>
+    </div>
+    <div class="card in" style="animation-delay:.16s">
+      <div class="k">後續</div>
+      <div class="v">校正各接收端距離偏差、擴大測試範圍、提高更新頻率</div>
+    </div>
+  </div>
+
+  <div class="card l-card in" style="animation-delay:.24s;margin-top:20px">
+    <span class="l-tag teal">這些數字代表什麼</span>
+    <ul class="bl" style="font-size:18px">
+      <li><b>0.46 m ≈ 兩個座位間距</b>（教室網格約 0.25 m/格）→ App 只用 32×32 網格呈現「大致位置」，不能用格子判斷是否在教室內</li>
+      <li><b>測試範圍僅約教室 1/16</b>（2 m × 2 m vs. 8 m × 8 m）→ 範圍放大後距離誤差與偏移預期會更明顯</li>
+      <li><b>判斷「在不在教室」</b>應使用公尺座標與教室邊界比較，而不是網格位置</li>
+    </ul>
+  </div>
+
+  <div class="l-foot-tip">一句話：目前系統能告訴你「學生大概在哪一區」，但還不能精確到第幾排第幾列。</div>
 </section>
 
 </main>
