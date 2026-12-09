@@ -169,7 +169,7 @@
 <main class="chapter ch-server" data-chapter="server" data-label="系統實作｜伺服器">
 
 <!-- 第 1 頁：伺服器在做什麼？ -->
-<section class="slide" data-slide="server-overview" data-notes="我負責的是伺服器端，主要是用 Node.js 搭配 MySQL 資料庫，負責管理帳號、課表、修課名單跟簽到紀錄。學生註冊時會寄學校信箱驗證碼，系統發生問題時也有 error.log 可以查。">
+<section class="slide" data-slide="server-overview" data-notes="我負責的是伺服器端，主要是用 Node.js 搭配 MySQL 資料庫，負責管理帳號、課表、修課名單跟簽到紀錄。註冊會寄學校信箱驗證碼，有問題也能從 error.log 追查。">
   <h1 class="t">伺服器：架構與資料管理</h1>
   <div class="sub">負責帳號驗證、課表與名單同步、點名狀態與簽到紀錄</div>
 
@@ -198,14 +198,14 @@
   </div>
 
   <div class="sv-note in" style="animation-delay:0.2s">
-    <b>分工說明</b>
-    App 負責藍牙廣播、掃描與操作介面；伺服器負責核對名單、發放點名碼與保存紀錄。
+    <b>我的負責範圍</b>
+    核對修課名單、控管點名場次與核發點名碼，並把課表與簽到紀錄存進資料庫。
   </div>
 </section>
 
-<!-- 第 2 頁：點名流程與功能調整 -->
-<section class="slide" data-slide="server-flow" data-notes="老師開始點名時，伺服器會建立點名場次，並為名單內學生產生對應的 OTP。不在名單內的學生來請求，伺服器會直接拒絕回傳 403，不會補發。我們也把名單比對、同名課程同步與點名時間的處理調整得更一致，點名結束或超過 30 分鐘會自動清除。">
-  <h1 class="t">伺服器：點名核對與功能調整</h1>
+<!-- 第 2 頁：點名流程與近期調整 -->
+<section class="slide" data-slide="server-flow" data-notes="老師開始點名時，伺服器會建立點名場次並產生 OTP。不在名單內的學生來請求，會直接拒絕回傳 403，不會補發。我們也把名單比對、同名課程同步跟點名時間的處理調整得更一致，點名結束或超過 30 分鐘會自動清除。">
+  <h1 class="t">伺服器：點名核對與近期調整</h1>
   <div class="sub">核對修課名單、控管點名狀態，並調整名單與課程同步邏輯</div>
 
   <div class="sv-sim-wrap">
@@ -248,12 +248,12 @@
     </div>
 
     <div class="card sv-side in" style="animation-delay:0.2s">
-      <span class="sv-tag teal">功能調整</span>
-      <h3>近期調整項目</h3>
+      <span class="sv-tag teal">近期調整</span>
+      <h3>改了哪些地方</h3>
       <ul class="bl">
-        <li><strong>名單對齊</strong>：點名驗證名單與匯入課表一致</li>
-        <li><strong>課程同步</strong>：同名課程同步時沿用既有編號</li>
-        <li><strong>場次與簽到</strong>：依啟動時間抓場次，簽到對應課程</li>
+        <li>點名時核對的名單改成跟匯入課表一致</li>
+        <li>同步同名課程時沿用原本編號，不重複建課</li>
+        <li>依啟動時間抓點名場次，簽到寫入對應課程</li>
       </ul>
     </div>
   </div>
@@ -283,7 +283,7 @@
       <ul class="bl">
         <li><strong>記憶體暫存</strong>：進行中場次存於記憶體，重啟會遺失</li>
         <li><strong>代簽考量</strong>：若 OTP 外傳仍可能有代簽風險</li>
-        <li><strong>防重放機制</strong>：每次點名更新 OTP，降低舊資料重複使用</li>
+        <li><strong>需連線運作</strong>：名單核對與簽到紀錄皆需連上伺服器</li>
       </ul>
     </div>
   </div>
@@ -313,7 +313,7 @@
     clearT();
     boxRoster.className = 'sv-box';
     boxResult.className = 'sv-box';
-    rosterTxt.textContent = isValid ? '查詢修課名單中...' : '查詢修課名單中...';
+    rosterTxt.textContent = '查詢修課名單中...';
     resultTxt.textContent = '伺服器核對中...';
     arrTxt.textContent = '↕ 核對課程名單與進行中場次';
 
