@@ -168,6 +168,65 @@
   font-size: 17px;
   color: var(--slate);
 }
+
+/* 第三頁：橫向後續補強與改善對照（比照圖片版型） */
+.ch-server .sv-row3 {
+  display: grid;
+  grid-template-columns: 1fr 78px 1.25fr;
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+.ch-server .sv-prob {
+  background: #EEF2F6;
+  border: none;
+  border-radius: 16px;
+  padding: 20px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ch-server .sv-prob h3 {
+  font-size: 22px;
+  color: var(--navy);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.ch-server .sv-prob p {
+  font-size: 17px;
+  line-height: 1.5;
+  color: #5C6878;
+}
+.ch-server .sv-arr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 700;
+  color: #F3A738;
+  opacity: .35;
+  transition: opacity .35s;
+}
+.ch-server .sv-sol {
+  background: #E2F4E8;
+  border-radius: 16px;
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--navy);
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity .45s, transform .45s;
+}
+.ch-server .sv-row3.show .sv-sol {
+  opacity: 1;
+  transform: none;
+}
+.ch-server .sv-row3.show .sv-arr {
+  opacity: 1;
+}
 </style>
 </head>
 <body>
@@ -267,31 +326,42 @@
   <div class="sv-foot-tip">每次點名重新產生 OTP，不在修課名單內直接拒絕。</div>
 </section>
 
-<!-- 第 3 頁：後續補強與未來改善 -->
-<section class="slide" data-slide="server-future" data-notes="伺服器端後續會先補強密碼雜湊、多堂課同時點名的課程對應，以及換機重設流程；未來則會往場次狀態持久化、更嚴謹的點名驗證，以及連線穩定度與系統擴充的方向改善。">
-  <h1 class="t">伺服器：後續補強與未來改善</h1>
-  <div class="sub">近期可先補強的項目與後續延伸的改善方向</div>
+<!-- 第 3 頁：後續補強與改善方向 -->
+<section class="slide" data-slide="server-future" data-notes="伺服器端後續會先補強密碼雜湊、多堂課同時點名的課程對應，以及換機重設流程；未來也會把進行中場次改存資料庫或快取，並加強點名防呆與連線穩定度。">
+  <h1 class="t">伺服器：後續補強與改善方向</h1>
+  <div class="sub">現況補強項目與後續可改善的做法</div>
 
-  <div class="cols2">
-    <div class="card sv-card in" style="animation-delay:0.0s">
-      <span class="sv-tag">後續補強</span>
-      <h3>近期可先加強</h3>
-      <ul class="bl">
-        <li><strong>密碼儲存</strong>：加入雜湊機制提升帳號安全性</li>
-        <li><strong>多堂課同時點名</strong>：依課程與名單更精準對應場次</li>
-        <li><strong>裝置換機流程</strong>：完善使用者換機後的綁定重設</li>
-      </ul>
+  <div class="sv-row3 show">
+    <div class="sv-prob">
+      <h3>密碼儲存與裝置換機</h3>
+      <p>帳號密碼與裝置綁定目前需考量更完整的安全與換機重設流程</p>
     </div>
+    <div class="sv-arr">→</div>
+    <div class="sv-sol">加入密碼雜湊機制，並完善使用者換機後的裝置重設流程</div>
+  </div>
 
-    <div class="card sv-card in" style="animation-delay:0.1s">
-      <span class="sv-tag teal">未來改善</span>
-      <h3>後續延伸方向</h3>
-      <ul class="bl">
-        <li><strong>場次狀態保存</strong>：將進行中場次改存資料庫或快取，降低重啟影響</li>
-        <li><strong>點名防呆與驗證</strong>：加強點名碼使用控管，降低外傳代簽風險</li>
-        <li><strong>連線與擴充性</strong>：補強網路中斷處理與多班級同時運作能力</li>
-      </ul>
+  <div class="sv-row3 show">
+    <div class="sv-prob">
+      <h3>場次狀態與多堂課對應</h3>
+      <p>進行中場次放記憶體重啟會遺失，多堂課同時點名也需更精準對應</p>
     </div>
+    <div class="sv-arr">→</div>
+    <div class="sv-sol">改存資料庫或快取降低重啟影響，並依課程與名單精準比對場次</div>
+  </div>
+
+  <div class="sv-row3 show">
+    <div class="sv-prob">
+      <h3>點名防呆與網路連線</h3>
+      <p>OTP 若外傳仍有代簽風險，且沒連上伺服器就無法核對名單或存紀錄</p>
+    </div>
+    <div class="sv-arr">→</div>
+    <div class="sv-sol">加強點名碼使用控管，並補強網路連線中斷時的重試與提示機制</div>
+  </div>
+
+  <div style="margin-top:10px">
+    <button class="btn icon" id="server-lmRe" title="重播">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg>
+    </button>
   </div>
 </section>
 
@@ -299,6 +369,7 @@
 </div></div>
 <script data-chapter-script>
 (()=>{
+  const root = document.querySelector('.ch-server');
   const boxRoster = document.getElementById('server-box-roster');
   const boxResult = document.getElementById('server-box-result');
   const rosterTxt = document.getElementById('server-roster-txt');
@@ -350,6 +421,23 @@
   if (reBtn) reBtn.onclick = autoDemo;
   if (window.Deck && typeof Deck.onEnter === 'function') {
     Deck.onEnter('server-flow', autoDemo);
+  }
+
+  /* 第三頁：後續補強與改善依序進場 */
+  const rows = [...root.querySelectorAll('.sv-row3')];
+  const lmRe = document.getElementById('server-lmRe');
+  let lmTimers = [];
+  function lmPlay() {
+    lmTimers.forEach(t => clearTimeout(t));
+    lmTimers = [];
+    rows.forEach(r => r.classList.remove('show'));
+    rows.forEach((r, i) => {
+      lmTimers.push(setTimeout(() => r.classList.add('show'), 350 + i * 650));
+    });
+  }
+  if (lmRe) lmRe.onclick = lmPlay;
+  if (window.Deck && typeof Deck.onEnter === 'function') {
+    Deck.onEnter('server-future', lmPlay);
   }
 })();
 </script>
