@@ -272,4 +272,162 @@
 
     <div class="sv-stg in" style="animation-delay:0.1s">
       <button class="btn icon sv-re" id="server-rlRe" title="重播">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.5
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg>
+      </button>
+
+      <div>
+        <div class="sv-box" id="server-box-roster">
+          <strong>修課名單與點名場次</strong>
+          <span id="server-roster-txt">等待學生請求...</span>
+        </div>
+
+        <div class="sv-mid-arr" id="server-arr-txt">↕ 伺服器核對學號與修課資格</div>
+
+        <div class="sv-box" id="server-box-result">
+          <strong>伺服器回應</strong>
+          <span id="server-result-txt">尚未驗證</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sv-btns">
+          <button class="btn" id="server-btn-ok">本班學生</button>
+          <button class="btn" id="server-btn-no">非本班學生</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card sv-side in" style="animation-delay:0.2s">
+      <span class="sv-tag teal">紀錄保存</span>
+      <h3>資料入庫與匯出</h3>
+      <ul class="bl">
+        <li>簽到成功後寫入 <strong>check_in</strong> 對應課程</li>
+        <li>同場次重複上傳自動過濾，避免重複計算</li>
+        <li>保留完整簽到時間與狀態，支援匯出 CSV</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sv-foot-tip">每次點名重新產生 OTP，不在修課名單內直接拒絕。</div>
+</section>
+
+<!-- 第 3 頁：目前的限制與改善方向 -->
+<section class="slide" data-slide="server-limits" data-notes="目前伺服器端有幾個現況限制：像是點名場次放記憶體重啟會不見、OTP 若外傳可能有代簽風險，還有沒連上伺服器就無法核對名單或存紀錄。之後可以改用資料庫或快取存場次、依課程精準比對，並補強連線與換機流程。">
+  <h1 class="t">伺服器：目前的限制與改善方向</h1>
+  <div class="sub">現況限制與後續可加強的做法</div>
+
+  <div class="sv-row3">
+    <div class="card sv-prob">
+      <h3>進行中場次存於記憶體</h3>
+      <p>伺服器重啟時，尚未結束的點名場次狀態會遺失</p>
+    </div>
+    <div class="sv-arr">→</div>
+    <div class="sv-sol"><b>改將場次狀態寫入資料庫或快取，降低重啟影響並搭配密碼雜湊</b></div>
+  </div>
+
+  <div class="sv-row3">
+    <div class="card sv-prob">
+      <h3>OTP 外傳與代簽考量</h3>
+      <p>若點名碼外傳仍可能有代簽風險，且多堂課同時點名需更精準對應</p>
+    </div>
+    <div class="sv-arr">→</div>
+    <div class="sv-sol"><b>依課程與名單精準比對進行中場次，並完善裝置換機重設流程</b></div>
+  </div>
+
+  <div class="sv-row3">
+    <div class="card sv-prob">
+      <h3>需要網路連線</h3>
+      <p>沒連上伺服器就無法核對修課名單或儲存簽到紀錄</p>
+    </div>
+    <div class="sv-arr">→</div>
+    <div class="sv-sol"><b>維持穩定網路連線，並補強連線中斷時的重試與提示機制</b></div>
+  </div>
+
+  <div style="margin-top:12px">
+    <button class="btn icon" id="server-lmRe" title="重播">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg>
+    </button>
+  </div>
+</section>
+
+</main>
+</div></div>
+<script data-chapter-script>
+(()=>{
+  const root = document.querySelector('.ch-server');
+  const boxRoster = document.getElementById('server-box-roster');
+  const boxResult = document.getElementById('server-box-result');
+  const rosterTxt = document.getElementById('server-roster-txt');
+  const resultTxt = document.getElementById('server-result-txt');
+  const arrTxt = document.getElementById('server-arr-txt');
+  const btnOk = document.getElementById('server-btn-ok');
+  const btnNo = document.getElementById('server-btn-no');
+  const reBtn = document.getElementById('server-rlRe');
+
+  let timers = [];
+  function clearT() {
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+  }
+
+  function showCase(isValid) {
+    clearT();
+    boxRoster.className = 'sv-box';
+    boxResult.className = 'sv-box';
+    rosterTxt.textContent = '查詢修課名單中...';
+    resultTxt.textContent = '伺服器核對中...';
+    arrTxt.textContent = '↕ 核對課程名單與進行中場次';
+
+    timers.push(setTimeout(() => {
+      if (isValid) {
+        boxRoster.classList.add('ok');
+        rosterTxt.textContent = '✓ 在本次修課名單內';
+        boxResult.classList.add('ok');
+        resultTxt.textContent = '200 OK：核發本次點名 OTP';
+        arrTxt.textContent = '↓ 允許簽到並記錄對應課程';
+      } else {
+        boxRoster.classList.add('no');
+        rosterTxt.textContent = '✕ 不在本次修課名單內';
+        boxResult.classList.add('no');
+        resultTxt.textContent = '403 Forbidden：拒絕核發，不補發';
+        arrTxt.textContent = '✕ 阻擋非本班請求';
+      }
+    }, 550));
+  }
+
+  function autoDemo() {
+    clearT();
+    showCase(true);
+    timers.push(setTimeout(() => showCase(false), 2600));
+  }
+
+  if (btnOk) btnOk.onclick = () => showCase(true);
+  if (btnNo) btnNo.onclick = () => showCase(false);
+  if (reBtn) reBtn.onclick = autoDemo;
+  if (window.Deck && typeof Deck.onEnter === 'function') {
+    Deck.onEnter('server-flow', autoDemo);
+  }
+  autoDemo();
+
+  /* 第三頁：限制與改善方向依序進場 */
+  const rows = [...root.querySelectorAll('.sv-row3')];
+  const lmRe = document.getElementById('server-lmRe');
+  let lmTimers = [];
+  function lmPlay() {
+    lmTimers.forEach(t => clearTimeout(t));
+    lmTimers = [];
+    rows.forEach(r => r.classList.remove('show'));
+    rows.forEach((r, i) => {
+      lmTimers.push(setTimeout(() => r.classList.add('show'), 450 + i * 750));
+    });
+  }
+  if (lmRe) lmRe.onclick = lmPlay;
+  if (window.Deck && typeof Deck.onEnter === 'function') {
+    Deck.onEnter('server-limits', lmPlay);
+  }
+  lmPlay();
+})();
+</script>
+</body>
+</html>
+
