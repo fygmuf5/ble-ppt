@@ -9,97 +9,169 @@
 <script src="deck.js"></script>
 <style>
 /* 本章專屬樣式：選擇器一律以 .ch-summary 開頭 */
-
-/* --- Page 1: 總結收斂 3 cards --- */
-.ch-summary .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:16px}
-.ch-summary .three .card{padding:34px 30px;height:410px;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
-.ch-summary .three .card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(20,33,61,.13)}
-.ch-summary .three h3{font-size:28px;color:var(--navy);margin:26px 0 14px}
-.ch-summary .three p{font-size:19px;line-height:1.65;color:var(--ink)}
-.ch-summary .three .tag{margin-top:auto;padding-top:16px;border-top:1px solid #DCE3EC;font-size:16px;font-weight:700;color:var(--teal);opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s}
-.ch-summary .slide.active .three .tag{opacity:1;transform:none;transition-delay:.6s}
-.ch-summary .slide.active .three .card:nth-child(2) .tag{transition-delay:.8s}
-.ch-summary .slide.active .three .card:nth-child(3) .tag{transition-delay:1.0s}
-
-/* --- Page 2: 未來展望四大方向（點擊切換 + SVG 示意圖動畫） --- */
-.ch-summary .fut{display:grid;grid-template-columns:490px 1fr;gap:32px;margin-top:18px}
-.ch-summary .fut .list{display:flex;flex-direction:column;gap:14px}
-.ch-summary .fut .it{display:flex;gap:18px;align-items:center;padding:16px 20px;border-radius:16px;background:transparent;border:2px solid transparent;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
-.ch-summary .fut .it:hover{background:var(--tint);transform:translateX(4px)}
-.ch-summary .fut .it.on{background:#fff;border-color:var(--navy);box-shadow:0 8px 22px rgba(20,33,61,.1)}
-.ch-summary .fut .it h3{font-size:22px;color:var(--navy);margin-bottom:4px}
-.ch-summary .fut .it p{font-size:15px;color:var(--ink);line-height:1.5}
-
-.ch-summary .fut .det{background:var(--tint);border-radius:18px;padding:30px 32px;height:540px;display:flex;flex-direction:column}
-.ch-summary .fut .det .lbl{font-size:14px;font-weight:700;color:var(--slate);letter-spacing:1px}
-.ch-summary .fut .det .cur{font-size:21px;font-weight:700;color:var(--amber);margin:4px 0 14px}
-.ch-summary .fut .det .next{font-size:17px;line-height:1.65;color:var(--ink);margin-bottom:16px}
-.ch-summary .fut .demo{margin-top:auto;position:relative;background:#fff;border-radius:14px;border:1px solid #DCE3EC;overflow:hidden}
-.ch-summary .fut .demo svg{display:block;width:100%;height:auto}
-.ch-summary #summary-replay{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:none;background:var(--tint);color:var(--navy);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
-.ch-summary #summary-replay:hover{background:#dde6f1;transform:rotate(-30deg)}
-.ch-summary #summary-replay svg{width:20px;height:20px}
-
-/* --- Page 3: 系統演進總覽 2x2 --- */
-.ch-summary .grid4{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px}
-.ch-summary .grid4 .card{padding:26px 28px;display:flex;gap:20px;align-items:flex-start;height:215px;transition:transform .25s,box-shadow .25s}
-.ch-summary .grid4 .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(20,33,61,.11)}
-.ch-summary .grid4 h3{font-size:24px;color:var(--navy);margin-bottom:8px}
-.ch-summary .grid4 p{font-size:17px;line-height:1.6;color:var(--ink)}
-.ch-summary .grid4 .step{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:var(--tint2);padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.ch-summary .sum-wrap {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+.ch-summary .sum-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.ch-summary .sum-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+.ch-summary .sum-card {
+  position: relative;
+  padding: 1.6rem 1.75rem 1.65rem;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 15.5rem;
+}
+.ch-summary .sum-card-compact {
+  min-height: 13.5rem;
+  padding: 1.45rem 1.5rem;
+}
+.ch-summary .sum-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  margin-bottom: 0.85rem;
+}
+.ch-summary .sum-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+  margin-bottom: 0.75rem;
+}
+.ch-summary .sum-desc {
+  font-size: 1.18rem;
+  line-height: 1.65;
+  color: #334155;
+  margin: 0;
+}
+.ch-summary .sum-banner {
+  padding: 1.15rem 1.5rem;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.09), rgba(14, 165, 233, 0.08));
+  border-left: 5px solid #2563eb;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: #0f172a;
+}
+.ch-summary .sum-banner strong {
+  color: #1d4ed8;
+}
 </style>
 </head>
 <body>
 <div id="viewport"><div id="stage">
-<main class="chapter ch-summary" data-chapter="summary" data-label="總結｜未來展望">
+<main class="chapter ch-summary" data-chapter="summary" data-label="總結｜未來規劃">
 
-<!-- Slide 1: 總結 -->
-<section class="slide" data-notes="總結來說，本系統完成了以 BLE 廣播為核心的快速點名流程，免掃碼、免輸入即可完成簽到；同時透過動態 OTP 與 XOR 混淆防範基礎代簽，並結合樹莓派 RSSI 定位與熱力圖提供空間輔助。">
-  <h1 class="t">系統成果總結</h1>
-  <div class="sub">兼顧課堂點名效率、基礎防弊機制與室內定位擴充性</div>
-  <div class="three">
-    <div class="card in">
-      <span class="ic" style="width:74px;height:74px;background:var(--blue)">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="m14.24 12.01 2.32 2.32c.28-.72.44-1.51.44-2.33s-.16-1.59-.43-2.31zm5.29-5.3-1.26 1.26c.63 1.21.98 2.57.98 4.02s-.36 2.82-.98 4.02l1.2 1.2a9.94 9.94 0 0 0 1.54-5.31c-.01-1.89-.55-3.67-1.48-5.19m-3.82 1L10 2H9v7.59L4.41 5 3 6.41 8.59 12 3 17.59 4.41 19 9 14.41V22h1l5.71-5.71-4.3-4.29z"/></svg>
-      </span>
-      <h3>一鍵低延遲點名</h3>
-      <p>學生端單向 BLE 廣播、教師端即時掃描接收，全班同時簽到不受連線數限制。</p>
-      <div class="tag">✓ 省下逐一唱名與排隊掃碼時間</div>
+<!--
+  ▼ 在這裡加入本章的投影片，每一頁是一個 <section class="slide">。
+- 標題用 <h1 class="t">，副標用 <div class="sub">
+- 講稿寫在 data-notes="..."（按 N 顯示）
+- 頁尾與頁碼會自動產生，不用自己寫
+- 需要進入某頁時播放動畫：給該頁 data-slide="summary-xxx"，再在下方 script 寫
+      Deck.onEnter('summary-xxx', () => { ... });
+- 元素 id 請用「summary-」開頭，避免和其他章節撞名
+-->
+
+<section class="slide" data-notes="本系統已完成 BLE 廣播簽到、動態 OTP 與 XOR 混淆、後端驗證及 RSSI 定位雛形，兼顧點名效率與基礎防弊。">
+  <h1 class="t">總結</h1>
+  <div class="sub">BLE 點名與室內定位系統成果收斂</div>
+  <div class="sum-wrap">
+    <div class="sum-grid-3">
+      <div class="sum-card sum-card-compact">
+        <span class="sum-tag">核心流程</span>
+        <div class="sum-title">快速低延遲簽到</div>
+        <p class="sum-desc">以學生廣播、教師接收為核心，縮短傳統點名耗時。</p>
+      </div>
+      <div class="sum-card sum-card-compact">
+        <span class="sum-tag">基礎防護</span>
+        <div class="sum-title">動態混淆與設備綁定</div>
+        <p class="sum-desc">結合動態 OTP、XOR 遮罩與帳號設備綁定，降低基礎重放與借帳風險。</p>
+      </div>
+      <div class="sum-card sum-card-compact">
+        <span class="sum-tag">空間輔助</span>
+        <div class="sum-title">RSSI 定位延伸</div>
+        <p class="sum-desc">導入多接收端訊號量測與三邊定位概念，提供教室位置判斷基礎。</p>
+      </div>
     </div>
-    <div class="card in" style="animation-delay:.12s">
-      <span class="ic" style="width:74px;height:74px;background:var(--teal)">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11z"/></svg>
-      </span>
-      <h3>動態混淆與綁定</h3>
-      <p>每次點名配發專屬 OTP 並以 XOR 遮罩混淆封包，搭配學校信箱與裝置綁定。</p>
-      <div class="tag">✓ 阻絕 GPS 偽造、截圖轉傳與借帳</div>
-    </div>
-    <div class="card in" style="animation-delay:.24s">
-      <span class="ic" style="width:74px;height:74px;background:var(--amber)">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7m0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5"/></svg>
-      </span>
-      <h3>RSSI 定位熱力圖</h3>
-      <p>透過教室內多台 Raspberry Pi 收集訊號強度，以三邊量測視覺化呈現分布。</p>
-      <div class="tag">✓ 模組化設計，不影響核心點名速度</div>
+    <div class="sum-banner">
+      <strong>階段定位：</strong>已完成核心簽到與定位雛形驗證，後續將朝加密強化、iOS 支援與校務系統整合推進。
     </div>
   </div>
 </section>
 
-<!-- Slide 2: 未來展望互動示意（熱力圖優化 / 加密優化 / iOS / 串接學校點名系統） -->
-<section class="slide" data-slide="summary-future" data-notes="未來展望我們聚焦在四個方向，點擊左側項目可以看到對應的示意動畫：第一是熱力圖與定位優化，透過訊號濾波與低成本節點部署讓教室分布更穩定；第二是加密與防偽優化，導入手機安全晶片簽章與生物辨識，在不增加點名步驟的前提下防範代簽；第三是 iOS 跨平台支援，改由教室端發送動態訊號、iOS 端掃描回傳；第四是串接學校資訊點名系統，自動同步修課名單與出缺勤紀錄。">
-  <h1 class="t">未來展望：四大演進方向</h1>
-  <div class="fut">
-    <div class="list">
-      <button class="it on" data-fut="0">
-        <span class="ic" style="width:58px;height:58px;background:var(--amber)">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4m8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7"/></svg>
-        </span>
-        <div>
-          <h3>1. 熱力圖與定位優化</h3>
-          <p>訊號濾波降噪＋低成本接收節點部署</p>
-        </div>
-      </button>
+<section class="slide" data-notes="未來在維持快速簽到體驗的前提下，強化硬體金鑰與簽到前生物辨識，並以教室訊號掃描回傳架構支援 iOS。">
+  <h1 class="t">未來展望：加密優化與 iOS 支援</h1>
+  <div class="sub">強化封包防偽與裝置身分驗證，並以替代架構延伸 iOS 支援</div>
+  <div class="sum-wrap">
+    <div class="sum-grid-2">
+      <div class="sum-card">
+        <span class="sum-tag">加密優化</span>
+        <div class="sum-title">硬體金鑰簽章與生物辨識</div>
+        <p class="sum-desc">結合安全晶片私鑰簽章與簽到前生物辨識，防範封包偽造與借機代簽，同時維持低延遲操作。</p>
+      </div>
+      <div class="sum-card">
+        <span class="sum-tag">iOS 支援</span>
+        <div class="sum-title">教室訊號掃描回傳</div>
+        <p class="sum-desc">由教室端廣播識別訊號，iOS 端掃描並透過 HTTPS 回傳簽到資料，避開廣播限制。</p>
+      </div>
+    </div>
+    <div class="sum-banner">
+      <strong>設計原則：</strong>兼顧防弊強度與跨平台可行性，不增加繁瑣互動與點名等待時間。
+    </div>
+  </div>
+</section>
 
-      <button class="it" data-fut="1">
-        <span class="ic" style="width:58px;height:58px;background:var(--red)">
-          <svg viewBox="0 0
+<section class="slide" data-notes="未來將整合 iOS 雙端共用邏輯並串接學校資訊點名系統，打通修課名單與出缺勤紀錄回寫流程。">
+  <h1 class="t">未來展望：iOS 整合與串接學校點名系統</h1>
+  <div class="sub">降低跨平台維護成本，並對接既有學校資訊點名系統</div>
+  <div class="sum-wrap">
+    <div class="sum-grid-2">
+      <div class="sum-card">
+        <span class="sum-tag">iOS 整合</span>
+        <div class="sum-title">共用核心邏輯與回傳流程</div>
+        <p class="sum-desc">抽離驗證與資料處理邏輯，讓 iOS 掃描回傳架構與既有系統一致，降低雙端維護成本。</p>
+      </div>
+      <div class="sum-card">
+        <span class="sum-tag">校務串接</span>
+        <div class="sum-title">串接學校資訊點名系統</div>
+        <p class="sum-desc">同步課程與修課名單並回寫出缺勤紀錄，減少教師人工對照與二次登錄作業。</p>
+      </div>
+    </div>
+    <div class="sum-banner">
+      <strong>應用願景：</strong>讓 BLE 點名流程與 iOS 支援進一步融入學校資訊點名系統與日常教學。
+    </div>
+  </div>
+</section>
+
+</main>
+</div></div>
+<script data-chapter-script>
+(()=>{
+  const root=document.querySelector('.ch-summary');
+  // 本章互動程式寫在這裡
+})();
+</script>
+</body>
+</html>
