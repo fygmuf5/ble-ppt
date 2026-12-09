@@ -69,15 +69,14 @@
     // 介面元件
     document.body.appendChild(el('<div id="deck-bar"></div>'));
     stage.appendChild(el(`<button id="deck-home" class="hide" title="回章節">${ICON.home}</button>`));
-    document.body.appendChild(el(`<div id="deck-nav"><button id="deck-prev" title="上一頁">${ICON.prev}</button><button id="deck-nbtn" title="講稿 (N)">${ICON.notes}</button><button id="deck-fs" title="全螢幕 (F)">${ICON.full}</button><button id="deck-next" title="下一頁">${ICON.next}</button></div>`));
+    document.body.appendChild(el(`<div id="deck-nav"><button id="deck-prev" title="上一頁">${ICON.prev}</button><button id="deck-fs" title="全螢幕 (F)">${ICON.full}</button><button id="deck-next" title="下一頁">${ICON.next}</button></div>`));
     document.body.appendChild(el('<div id="deck-notes"><b>講稿</b><span id="deck-ntext"></span></div>'));
-    document.body.appendChild(el('<div id="deck-help">← → 翻頁　N 講稿　F 全螢幕</div>'));
+    document.body.appendChild(el('<div id="deck-help">← → 翻頁　F 全螢幕</div>'));
 
     const notes = document.getElementById('deck-notes');
     const fs = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
     document.getElementById('deck-prev').onclick = () => go(cur - 1);
     document.getElementById('deck-next').onclick = () => go(cur + 1);
-    document.getElementById('deck-nbtn').onclick = () => notes.classList.toggle('show');
     document.getElementById('deck-fs').onclick = fs;
     document.getElementById('deck-home').onclick = () => Deck.goTo('agenda');
     addEventListener('keydown', e => {
