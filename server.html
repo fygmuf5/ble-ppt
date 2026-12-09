@@ -9,6 +9,12 @@
 <script src="deck.js"></script>
 <style>
 /* 本章專屬樣式：選擇器一律以 .ch-server 開頭 */
+.ch-server .card,
+.ch-server .sv-stg,
+.ch-server .sv-side {
+  opacity: 1 !important;
+  transform: none !important;
+}
 .ch-server h3 {
   font-size: 25px;
   color: var(--navy);
@@ -276,16 +282,16 @@
       </button>
 
       <div>
-        <div class="sv-box" id="server-box-roster">
+        <div class="sv-box ok" id="server-box-roster">
           <strong>修課名單與點名場次</strong>
-          <span id="server-roster-txt">等待學生請求...</span>
+          <span id="server-roster-txt">✓ 在本次修課名單內</span>
         </div>
 
-        <div class="sv-mid-arr" id="server-arr-txt">↕ 伺服器核對學號與修課資格</div>
+        <div class="sv-mid-arr" id="server-arr-txt">↓ 允許簽到並記錄對應課程</div>
 
-        <div class="sv-box" id="server-box-result">
+        <div class="sv-box ok" id="server-box-result">
           <strong>伺服器回應</strong>
-          <span id="server-result-txt">尚未驗證</span>
+          <span id="server-result-txt">200 OK：核發本次點名 OTP</span>
         </div>
       </div>
 
@@ -316,7 +322,7 @@
   <h1 class="t">伺服器：目前的限制與改善方向</h1>
   <div class="sub">現況限制與後續可加強的做法</div>
 
-  <div class="sv-row3">
+  <div class="sv-row3 show">
     <div class="card sv-prob">
       <h3>進行中場次存於記憶體</h3>
       <p>伺服器重啟時，尚未結束的點名場次狀態會遺失</p>
@@ -325,7 +331,7 @@
     <div class="sv-sol"><b>改將場次狀態寫入資料庫或快取，降低重啟影響並搭配密碼雜湊</b></div>
   </div>
 
-  <div class="sv-row3">
+  <div class="sv-row3 show">
     <div class="card sv-prob">
       <h3>OTP 外傳與代簽考量</h3>
       <p>若點名碼外傳仍可能有代簽風險，且多堂課同時點名需更精準對應</p>
@@ -334,7 +340,7 @@
     <div class="sv-sol"><b>依課程與名單精準比對進行中場次，並完善裝置換機重設流程</b></div>
   </div>
 
-  <div class="sv-row3">
+  <div class="sv-row3 show">
     <div class="card sv-prob">
       <h3>需要網路連線</h3>
       <p>沒連上伺服器就無法核對修課名單或儲存簽到紀錄</p>
@@ -370,6 +376,20 @@
     timers = [];
   }
 
+  function applyResult(isValid) {
+    boxRoster.className = 'sv-box ' + (isValid ? 'ok' : 'no');
+    boxResult.className = 'sv-box ' + (isValid ? 'ok' : 'no');
+    if (isValid) {
+      rosterTxt.textContent = '✓ 在本次修課名單內';
+      resultTxt.textContent = '200 OK：核發本次點名 OTP';
+      arrTxt.textContent = '↓ 允許簽到並記錄對應課程';
+    } else {
+      rosterTxt.textContent = '✕ 不在本次修課名單內';
+      resultTxt.textContent = '403 Forbidden：拒絕核發，不補發';
+      arrTxt.textContent = '✕ 阻擋非本班請求';
+    }
+  }
+
   function showCase(isValid) {
     clearT();
     boxRoster.className = 'sv-box';
@@ -378,27 +398,13 @@
     resultTxt.textContent = '伺服器核對中...';
     arrTxt.textContent = '↕ 核對課程名單與進行中場次';
 
-    timers.push(setTimeout(() => {
-      if (isValid) {
-        boxRoster.classList.add('ok');
-        rosterTxt.textContent = '✓ 在本次修課名單內';
-        boxResult.classList.add('ok');
-        resultTxt.textContent = '200 OK：核發本次點名 OTP';
-        arrTxt.textContent = '↓ 允許簽到並記錄對應課程';
-      } else {
-        boxRoster.classList.add('no');
-        rosterTxt.textContent = '✕ 不在本次修課名單內';
-        boxResult.classList.add('no');
-        resultTxt.textContent = '403 Forbidden：拒絕核發，不補發';
-        arrTxt.textContent = '✕ 阻擋非本班請求';
-      }
-    }, 550));
+    timers.push(setTimeout(() => applyResult(isValid), 400));
   }
 
   function autoDemo() {
     clearT();
-    showCase(true);
-    timers.push(setTimeout(() => showCase(false), 2600));
+    applyResult(true);
+    timers.push(setTimeout(() => showCase(false), 2200));
   }
 
   if (btnOk) btnOk.onclick = () => showCase(true);
@@ -407,7 +413,6 @@
   if (window.Deck && typeof Deck.onEnter === 'function') {
     Deck.onEnter('server-flow', autoDemo);
   }
-  autoDemo();
 
   /* 第三頁：限制與改善方向依序進場 */
   const rows = [...root.querySelectorAll('.sv-row3')];
@@ -418,16 +423,16 @@
     lmTimers = [];
     rows.forEach(r => r.classList.remove('show'));
     rows.forEach((r, i) => {
-      lmTimers.push(setTimeout(() => r.classList.add('show'), 450 + i * 750));
+      lmTimers.push(setTimeout(() => r.classList.add('show'), 350 + i * 650));
     });
   }
   if (lmRe) lmRe.onclick = lmPlay;
   if (window.Deck && typeof Deck.onEnter === 'function') {
     Deck.onEnter('server-limits', lmPlay);
   }
-  lmPlay();
 })();
 </script>
 </body>
 </html>
+
 
