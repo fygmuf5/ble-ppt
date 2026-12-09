@@ -162,44 +162,6 @@
   font-size: 17px;
   color: var(--slate);
 }
-
-/* 第三頁：橫向限制與改善方向對照 */
-.ch-server .sv-row3 {
-  display: grid;
-  grid-template-columns: 1fr 72px 1fr;
-  align-items: stretch;
-  margin-bottom: 16px;
-}
-.ch-server .sv-prob {
-  padding: 18px 24px;
-}
-.ch-server .sv-prob h3 {
-  font-size: 22px;
-  margin: 0 0 6px;
-}
-.ch-server .sv-prob p {
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--slate);
-}
-.ch-server .sv-arr {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--amber);
-}
-.ch-server .sv-sol {
-  background: #DDF3E4;
-  border-radius: 16px;
-  padding: 18px 24px;
-  display: flex;
-  align-items: center;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--navy);
-}
 </style>
 </head>
 <body>
@@ -212,5 +174,152 @@
   <div class="sub">負責帳號驗證、課表與名單同步、點名狀態與簽到紀錄</div>
 
   <div class="cols2">
-    <div class="card sv-card in" style="animation-delay:
+    <div class="card sv-card in" style="animation-delay:0.0s">
+      <span class="sv-tag">後端架構</span>
+      <h3>Node.js + Express + MySQL</h3>
+      <ul class="bl">
+        <li><strong>API 服務</strong>：處理登入註冊、課表同步、點名與簽到</li>
+        <li><strong>資料庫（ble_mcu）</strong>：保存帳號、課表與出席紀錄</li>
+        <li><strong>信箱驗證</strong>：寄送 6 碼驗證碼（5 分鐘有效）</li>
+        <li><strong>錯誤紀錄</strong>：保留 error.log，方便追查問題</li>
+      </ul>
+    </div>
 
+    <div class="card sv-card in" style="animation-delay:0.1s">
+      <span class="sv-tag blue">資料表結構</span>
+      <h3>五張核心資料表</h3>
+      <ul class="bl">
+        <li><strong>user</strong>：儲存師生帳號、身分與裝置資訊</li>
+        <li><strong>courses / course_students</strong>：記錄課程與修課學生名單</li>
+        <li><strong>teacher_schedules</strong>：存放教師同步的課表與名單</li>
+        <li><strong>check_in</strong>：記錄出席簽到，可匯出 CSV 報表</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sv-note in" style="animation-delay:0.2s">
+    <b>伺服器功能</b>
+    負責核對修課名單、控管點名場次與核發 OTP，並把課表與簽到紀錄存進資料庫。
+  </div>
+</section>
+
+<!-- 第 2 頁：點名核對與資料保存 -->
+<section class="slide" data-slide="server-flow" data-notes="老師開始點名時，伺服器會建立點名場次並產生 OTP。學生請求簽到時，伺服器會先比對修課名單，確認是本班學生才核發；如果不在名單內，就直接回傳 403 拒絕。點名完成後，出席紀錄會對應課程存入資料庫，並支援匯出 CSV 報表。">
+  <h1 class="t">伺服器：點名核對與資料保存</h1>
+  <div class="sub">核對修課名單、控管點名狀態，並保存出席紀錄</div>
+
+  <div class="sv-sim-wrap">
+    <div class="card sv-side in" style="animation-delay:0.0s">
+      <span class="sv-tag">點名控管</span>
+      <h3>場次與名單核對</h3>
+      <ul class="bl">
+        <li>開始點名時建立點名場次並產生 OTP</li>
+        <li>比對修課名單，確認是否為本班學生</li>
+        <li>非本班學生直接拒絕（403），不補發</li>
+        <li>結束點名或逾 30 分鐘自動清除狀態</li>
+      </ul>
+    </div>
+
+    <div class="sv-stg in" style="animation-delay:0.1s">
+      <button class="btn icon sv-re" id="server-rlRe" title="重播">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg>
+      </button>
+
+      <div>
+        <div class="sv-box" id="server-box-roster">
+          <strong>修課名單與點名場次</strong>
+          <span id="server-roster-txt">等待學生請求...</span>
+        </div>
+
+        <div class="sv-mid-arr" id="server-arr-txt">↕ 伺服器核對學號與修課資格</div>
+
+        <div class="sv-box" id="server-box-result">
+          <strong>伺服器回應</strong>
+          <span id="server-result-txt">尚未驗證</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sv-btns">
+          <button class="btn" id="server-btn-ok">本班學生</button>
+          <button class="btn" id="server-btn-no">非本班學生</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card sv-side in" style="animation-delay:0.2s">
+      <span class="sv-tag teal">紀錄保存</span>
+      <h3>資料入庫與匯出</h3>
+      <ul class="bl">
+        <li>簽到成功後寫入 <strong>check_in</strong> 對應課程</li>
+        <li>同場次重複上傳自動過濾，避免重複計算</li>
+        <li>保留完整簽到時間與狀態，支援匯出 CSV</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sv-foot-tip">每次點名重新產生 OTP，不在修課名單內直接拒絕。</div>
+</section>
+
+</main>
+</div></div>
+<script data-chapter-script>
+(()=>{
+  const root = document.querySelector('.ch-server');
+  const boxRoster = document.getElementById('server-box-roster');
+  const boxResult = document.getElementById('server-box-result');
+  const rosterTxt = document.getElementById('server-roster-txt');
+  const resultTxt = document.getElementById('server-result-txt');
+  const arrTxt = document.getElementById('server-arr-txt');
+  const btnOk = document.getElementById('server-btn-ok');
+  const btnNo = document.getElementById('server-btn-no');
+  const reBtn = document.getElementById('server-rlRe');
+
+  let timers = [];
+  function clearT() {
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+  }
+
+  function showCase(isValid) {
+    clearT();
+    boxRoster.className = 'sv-box';
+    boxResult.className = 'sv-box';
+    rosterTxt.textContent = '查詢修課名單中...';
+    resultTxt.textContent = '伺服器核對中...';
+    arrTxt.textContent = '↕ 核對課程名單與進行中場次';
+
+    timers.push(setTimeout(() => {
+      if (isValid) {
+        boxRoster.classList.add('ok');
+        rosterTxt.textContent = '✓ 在本次修課名單內';
+        boxResult.classList.add('ok');
+        resultTxt.textContent = '200 OK：核發本次點名 OTP';
+        arrTxt.textContent = '↓ 允許簽到並記錄對應課程';
+      } else {
+        boxRoster.classList.add('no');
+        rosterTxt.textContent = '✕ 不在本次修課名單內';
+        boxResult.classList.add('no');
+        resultTxt.textContent = '403 Forbidden：拒絕核發，不補發';
+        arrTxt.textContent = '✕ 阻擋非本班請求';
+      }
+    }, 550));
+  }
+
+  function autoDemo() {
+    clearT();
+    showCase(true);
+    timers.push(setTimeout(() => showCase(false), 2600));
+  }
+
+  if (btnOk) btnOk.onclick = () => showCase(true);
+  if (btnNo) btnNo.onclick = () => showCase(false);
+  if (reBtn) reBtn.onclick = autoDemo;
+  if (window.Deck && typeof Deck.onEnter === 'function') {
+    Deck.onEnter('server-flow', autoDemo);
+  }
+  autoDemo();
+})();
+</script>
+</body>
+</html>
