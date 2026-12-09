@@ -147,7 +147,7 @@
   <div class="gps">
     <div class="side">
       <button class="opt on" data-gps="drift"><span class="ic" style="width:60px;height:60px;background:var(--amber)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M20.94 11A8.994 8.994 0 0 0 13 3.06V1h-2v2.06c-1.13.12-2.19.46-3.16.97l1.5 1.5A6.995 6.995 0 0 1 19 12c0 .94-.19 1.84-.52 2.65l1.5 1.5c.5-.96.84-2.02.97-3.15H23v-2zM3 4.27l2.04 2.04A8.9 8.9 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06c1.77-.2 3.38-.91 4.69-1.98L19.73 21 21 19.73 4.27 3zm13.27 13.27a6.995 6.995 0 0 1-9.81-9.81z"></path></svg></span><div><h3>定位精準度不足</h3><p>GPS 訊號在室內易受建築物遮蔽，定位飄移：人在教室卻簽不到，隔壁教室反而誤簽。</p></div></button>
-      <button class="opt" data-gps="spoof"><span class="ic" style="width:60px;height:60px;background:var(--red)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0zm11.75 11.47-.11-.11z"></path><path d="M12 6.5A2.5 2.5 0 0 1 14.5 9c0 .74-.33 1.39-.83 1.85l3.63 3.63c.98-1.86 1.7-3.8 1.7-5.48 0-3.87-3.13-7-7-7a7 7 0 0 0-5.04 2.15l3.19 3.19c.46-.52 1.11-.84 1.85-.84m4.37 9.6-4.63-4.63-.11-.11L3.27 3 2 4.27l3.18 3.18C5.07 7.95 5 8.47 5 9c0 5.25 7 13 7 13s1.67-1.85 3.38-4.35L18.73 21 20 19.73z"></path></svg></span><div><h3>GPS 偽造（Spoofing）</h3><p>安裝 Fake GPS 等 App 即可修改位置，在宿舍甚至校外就能完成遠端簽到。</p></div></button>
+      <button class="opt" data-gps="spoof"><span class="ic" style="width:60px;height:60px;background:var(--red)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0zm11.75 11.47-.11-.11z"></path><path d="M12 6.5A2.5 2.5 0 0 1 14.5 9c0 .74-.33 1.39-.83 1.85l3.63 3.63c.98-1.86 1.7-3.8 1.7-5.48 0-3.87-3.13-7-7-7a7 7 0 0 0-5.04 2.15l3.19 3.19c.46-.52 1.11-.84 1.85-.84m4.37 9.6-4.63-4.63-.11-.11L3.27 3 2 4.27l3.18 3.18C5.07 7.95 5 8.47 5 9c0 5.25 7 13 7 13s1.67-1.85 3.38-4.35L18.73 21 20 19.73z"></path></svg></span><div><h3>GPS 偽造</h3><p>安裝 Fake GPS 等 App 即可修改位置，在宿舍甚至校外就能完成遠端簽到。</p></div></button>
     </div>
     <div class="map" id="intro-gpsmap">
       <div class="room" style="left:40px;top:40px;width:330px;height:250px">上課教室（簽到範圍）</div>
@@ -167,7 +167,7 @@
   </section>
 
 <!-- goal -->
-<section class="slide" data-slide="intro-ble" data-notes="我們的目標是用低功率藍牙 BLE 取代 GPS。藍牙訊號範圍有限，學生手機要在範圍內，老師的手機才收得到。另外，一支手機能同時維持的藍牙連線數量有限，而大學課堂人數多、全班會在同一時間簽到，所以我們不建立連線，而是讓學生端用 BLE 廣播單向送出簽到封包，由教師端掃描接收，簽到人數就不受連線數量限制。">
+<section class="slide" data-slide="intro-ble" data-notes="我們的目標是用低功率藍牙 BLE 取代 GPS。藍牙訊號範圍有限，學生手機要在範圍內，老師的手機才收得到。不過藍牙廣播本身也可能被工具偽造，所以點名時還會驗證封包裡的 OTP，這部分在改良點會再說明。另外，一支手機能同時維持的藍牙連線數量有限，而大學課堂人數多、全班會在同一時間簽到，所以我們不建立連線，而是讓學生端用 BLE 廣播單向送出簽到封包，由教師端掃描接收，簽到人數就不受連線數量限制。">
   <h1 class="t">研究目標：用藍牙廣播取代 GPS 完成課堂點名</h1>
   <div class="goal" style="margin-top:22px">
     <div class="panel in">
@@ -177,7 +177,7 @@
         <div><span class="ic" style="width:42px;height:42px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1M8 13h8v-2H8zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5"></path></svg></span><div><h4>連線數量有限</h4><p>一支手機能同時維持的藍牙連線不多，無法逐一連上全班學生</p></div></div>
         <div><span class="ic" style="width:42px;height:42px;background:var(--amber)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91M4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29M20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3"></path></svg></span><div><h4>全班要同時簽到</h4><p>大學課堂人數多，所有學生會在同一段時間內簽到</p></div></div>
       </div>
-      <div class="small">以實體訊號範圍取代可被偽造的 GPS 座標</div>
+      <div class="small">不依賴 GPS 座標；藍牙廣播同樣可能被偽造，因此簽到封包還須通過 OTP 驗證</div>
     </div>
     <div class="sim">
       <div class="ctrl"><button class="btn on" data-mode="conn">藍牙連線</button><button class="btn" data-mode="adv">BLE 廣播</button><button class="btn icon" data-replay title="重播"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"></path></svg></button></div>
@@ -231,11 +231,11 @@
   </section>
 
 <!-- improvements -->
-<section class="slide" data-slide="intro-imp" data-notes="總結我們相對於現有系統的改良：第一，不依賴 GPS，用藍牙訊號範圍判斷；第二，每次點名都換新的 OTP，截圖或側錄的封包沒辦法重用；第三，帳號限學校信箱註冊，並綁定手機的 Android ID，防止借帳號；第四，學生只要一鍵簽到。">
+<section class="slide" data-slide="intro-imp" data-notes="總結我們相對於現有系統的改良：第一，GPS 可以被偽造，藍牙廣播其實也能用工具偽造，所以我們不只看收不收得到訊號，而是驗證封包裡的 OTP；OTP 只發給本次點名名單內的修課學生，自己編造的封包沒有正確 OTP，就不會被登記；第二，每次點名都換新的 OTP，截圖或側錄的封包沒辦法重用；第三，帳號限學校信箱註冊，並綁定手機的 Android ID，防止借帳號；第四，學生只要一鍵簽到。">
   <h1 class="t">本系統的改良點</h1>
   <div class="imp" style="margin-top:22px">
     <div class="list">
-      <button class="it on" data-imp="0"><span class="ic" style="width:58px;height:58px;background:var(--teal)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12s.45 2.1 1.17 2.83zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12s-.45 2.1-1.17 2.83zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42A7.94 7.94 0 0 1 20 12M6.35 6.35 4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65"></path></svg></span><div><h3>不依賴 GPS</h3><p>以藍牙訊號範圍判斷是否在附近</p></div></button>
+      <button class="it on" data-imp="0"><span class="ic" style="width:58px;height:58px;background:var(--teal)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12s.45 2.1 1.17 2.83zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12s-.45 2.1-1.17 2.83zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42A7.94 7.94 0 0 1 20 12M6.35 6.35 4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65"></path></svg></span><div><h3>防範偽造訊號</h3><p>封包須帶本次點名的有效 OTP</p></div></button>
       <button class="it" data-imp="1"><span class="ic" style="width:58px;height:58px;background:var(--red)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8m0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4z"></path></svg></span><div><h3>每次點名更換 OTP</h3><p>OTP 用完即銷毀</p></div></button>
       <button class="it" data-imp="2"><span class="ic" style="width:58px;height:58px;background:var(--blue)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M19 1H9c-1.1 0-2 .9-2 2v3h2V4h10v16H9v-2H7v3c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2m-8.2 10V9.5C10.8 8.1 9.4 7 8 7S5.2 8.1 5.2 9.5V11c-.6 0-1.2.6-1.2 1.2v3.5c0 .7.6 1.3 1.2 1.3h5.5c.7 0 1.3-.6 1.3-1.2v-3.5c0-.7-.6-1.3-1.2-1.3m-1.3 0h-3V9.5c0-.8.7-1.3 1.5-1.3s1.5.5 1.5 1.3z"></path></svg></span><div><h3>帳號綁定裝置</h3><p>學校信箱註冊＋比對 Android ID</p></div></button>
       <button class="it" data-imp="3"><span class="ic" style="width:58px;height:58px;background:var(--green)"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" d="M0 0h24v24H0z"></path><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74m9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74c-3.6-.76-3.54-.75-3.67-.75-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38"></path></svg></span><div><h3>一鍵簽到</h3><p>不需掃碼、不需輸入簽到碼</p></div></button>
@@ -366,7 +366,7 @@ cmp.querySelectorAll('th[data-col]').forEach(th=>th.onclick=()=>{
 
 /* ---------- improvements ---------- */
 const IMP=[
- {p:'GPS 室內飄移、Fake GPS 偽造（Zuvio）',s:'以藍牙訊號的接收範圍判斷學生手機是否在教師手機附近，不依賴可被修改的 GPS 座標；距離太遠時，訊號傳不到教師手機。'},
+ {p:'GPS 可被偽造；藍牙廣播同樣可用工具偽造',s:'不只看座標或訊號：教師端只接受帶有本次點名有效 OTP 的封包。OTP 只發給本次點名名單內的修課學生，自行編造的廣播沒有正確 OTP，會被判定驗證不符。'},
  {p:'截圖轉發、側錄封包重送（重放攻擊）',s:'每次點名為每位學生重新產生 OTP，點名結束即銷毀；側錄的舊封包無法通過驗證。'},
  {p:'借用同學帳號代簽（銘傳 QR Code）',s:'帳號限學校信箱註冊；登入時伺服器比對手機的 Android ID，用別的手機登入他人帳號會被擋下。'},
  {p:'輸入簽到碼、掃碼與相機辨識困難',s:'按下「立即簽到」即完成，不需掃碼、不需輸入簽到碼，也不受相機辨識影響。'}
@@ -388,18 +388,20 @@ function mark(x,y,ok,label,anchor='middle'){const g=mk('g',{opacity:0});const co
   fadeIn(g);return g}
 
 const DEMOS=[
- // 0 不依賴 GPS
+ // 0 防範偽造訊號（GPS 與藍牙都能偽造）
  T=>{
-  mk('rect',{x:12,y:16,width:330,height:226,rx:10,fill:'#fff',stroke:C.navy,'stroke-width':2.5});txt(42,40,'教室',{'font-weight':700});
-  phone(270,118,C.navy,'教師手機');phone(100,118,C.blue,'學生');
-  mk('rect',{x:392,y:36,width:196,height:186,rx:10,fill:'#FFF3E0',stroke:C.amber,'stroke-width':2});txt(422,60,'宿舍',{'font-weight':700,fill:'#A86512'});
-  phone(490,140,C.blue,'遠端學生');
-  const tag=mk('g',{opacity:0});mk('rect',{x:428,y:74,width:124,height:24,rx:12,fill:C.amber},tag);txt(490,91,'Fake GPS：教室',{'font-size':12,'font-weight':700,fill:'#fff'},tag);
-  T(()=>ring(100,118,18,190,C.teal,1300),200);T(()=>ring(100,118,18,190,C.teal,1300),700);
-  T(()=>mark(270,58,true,'收到簽到'),1200);
-  T(()=>fadeIn(tag),1900);
-  T(()=>ring(490,140,18,80,C.teal,1100),2300);T(()=>ring(490,140,18,80,C.teal,1100),2800);
-  T(()=>{const l=mk('line',{x1:432,y1:86,x2:548,y2:86,stroke:C.red,'stroke-width':2.5,opacity:0});fadeIn(l);mark(490,210,false,'');txt(490,250,'訊號傳不到教師手機',{'font-size':14,'font-weight':700,fill:C.red})},3700);
+  txt(14,64,'GPS 點名',{'text-anchor':'start','font-weight':700,fill:C.slate});
+  phone(130,70,C.blue,'');txt(130,118,'Fake GPS',{'font-size':12,'font-weight':700,fill:'#A86512'});
+  mk('rect',{x:440,y:45,width:120,height:50,rx:10,fill:C.navy});txt(500,75,'點名伺服器',{'font-size':13,'font-weight':700,fill:'#fff'});
+  mk('line',{x1:10,y1:148,x2:590,y2:148,stroke:C.line,'stroke-width':1.5,'stroke-dasharray':'5 5'});
+  txt(14,188,'本系統',{'text-anchor':'start','font-weight':700,fill:C.blue});
+  phone(130,188,C.red,'');txt(130,236,'BLE 工具',{'font-size':12,'font-weight':700,fill:C.red});
+  phone(500,182,C.navy,'');txt(500,228,'教師手機',{'font-size':12,'font-weight':700});
+  const p1=pkt('座標：在教室',C.amber),p2=pkt('學號｜自編 OTP',C.red);
+  T(()=>{fadeIn(p1,200);move(p1,215,70,365,70,1000)},300);
+  T(()=>mark(250,118,false,'只看座標，偽造即可簽到','start'),1400);
+  T(()=>{fadeIn(p2,200);move(p2,225,188,385,188,1000)},2300);
+  T(()=>mark(250,240,true,'OTP 不符，不予登記','start'),3400);
  },
  // 1 每次點名更換 OTP（重放攻擊）
  T=>{
@@ -447,7 +449,7 @@ function impPlay(){
   impT.forEach(clearTimeout);impT=[];isvg.getAnimations?.({subtree:true}).forEach(a=>a.cancel());isvg.innerHTML='';
   DEMOS[impCur]((f,ms)=>impT.push(setTimeout(f,ms)));
 }
-const IMP_DUR=[5200,6200,5000,4800];let impAuto=null;
+const IMP_DUR=[5000,6200,5000,4800];let impAuto=null;
 function imp(i,auto){
   clearTimeout(impAuto);impCur=i;
   if(auto&&i<IMP.length-1)impAuto=setTimeout(()=>imp(i+1,true),IMP_DUR[i]);
