@@ -116,14 +116,14 @@
       </div>
     </div>
     <div class="sum-banner">
-      <strong>階段定位：</strong>已完成核心簽到與定位雛形驗證，後續將朝加密強化、iOS 支援與校務系統整合推進。
+      <strong>階段定位：</strong>已完成核心簽到與定位雛形驗證，後續將朝加密與定位優化、iOS 支援及校務系統串接推進。
     </div>
   </div>
 </section>
 
-<section class="slide" data-notes="未來在維持快速簽到體驗的前提下，強化硬體金鑰與簽到前生物辨識，並以教室訊號掃描回傳架構支援 iOS。">
-  <h1 class="t">未來展望：加密優化與 iOS 支援</h1>
-  <div class="sub">強化封包防偽與裝置身分驗證，並以替代架構延伸 iOS 支援</div>
+<section class="slide" data-notes="未來在維持快速簽到體驗的前提下，強化加密與防偽機制，並同步優化 RSSI 定位與熱力圖呈現穩定度。">
+  <h1 class="t">未來展望：加密優化與熱力圖優化</h1>
+  <div class="sub">強化封包防偽與操作身分驗證，並提升室內定位與熱力圖穩定度</div>
   <div class="sum-wrap">
     <div class="sum-grid-2">
       <div class="sum-card">
@@ -132,46 +132,10 @@
         <p class="sum-desc">結合安全晶片私鑰簽章與簽到前生物辨識，防範封包偽造與借機代簽，同時維持低延遲操作。</p>
       </div>
       <div class="sum-card">
-        <span class="sum-tag">iOS 支援</span>
-        <div class="sum-title">教室訊號掃描回傳</div>
-        <p class="sum-desc">由教室端廣播識別訊號，iOS 端掃描並透過 HTTPS 回傳簽到資料，避開廣播限制。</p>
+        <span class="sum-tag">熱力圖優化</span>
+        <div class="sum-title">訊號濾波與定位部署優化</div>
+        <p class="sum-desc">調整接收端節點配置與訊號濾波、加權定位方法，降低教室環境干擾並提升熱力圖穩定度。</p>
       </div>
     </div>
     <div class="sum-banner">
-      <strong>設計原則：</strong>兼顧防弊強度與跨平台可行性，不增加繁瑣互動與點名等待時間。
-    </div>
-  </div>
-</section>
-
-<section class="slide" data-notes="未來將整合 iOS 雙端共用邏輯並串接學校資訊點名系統，打通修課名單與出缺勤紀錄回寫流程。">
-  <h1 class="t">未來展望：iOS 整合與串接學校點名系統</h1>
-  <div class="sub">降低跨平台維護成本，並對接既有學校資訊點名系統</div>
-  <div class="sum-wrap">
-    <div class="sum-grid-2">
-      <div class="sum-card">
-        <span class="sum-tag">iOS 整合</span>
-        <div class="sum-title">共用核心邏輯與回傳流程</div>
-        <p class="sum-desc">抽離驗證與資料處理邏輯，讓 iOS 掃描回傳架構與既有系統一致，降低雙端維護成本。</p>
-      </div>
-      <div class="sum-card">
-        <span class="sum-tag">校務串接</span>
-        <div class="sum-title">串接學校資訊點名系統</div>
-        <p class="sum-desc">同步課程與修課名單並回寫出缺勤紀錄，減少教師人工對照與二次登錄作業。</p>
-      </div>
-    </div>
-    <div class="sum-banner">
-      <strong>應用願景：</strong>讓 BLE 點名流程與 iOS 支援進一步融入學校資訊點名系統與日常教學。
-    </div>
-  </div>
-</section>
-
-</main>
-</div></div>
-<script data-chapter-script>
-(()=>{
-  const root=document.querySelector('.ch-summary');
-  // 本章互動程式寫在這裡
-})();
-</script>
-</body>
-</html>
+      <strong>設計原則：</strong>保留一鍵快速簽到優勢，從加密強度與訊
