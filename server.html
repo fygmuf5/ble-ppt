@@ -169,18 +169,18 @@
   color: var(--slate);
 }
 
-/* 第三頁：橫向後續補強與改善對照（比照圖片版型） */
+/* 第三頁：橫向後續補強與改善對照 */
 .ch-server .sv-row3 {
   display: grid;
   grid-template-columns: 1fr 78px 1.25fr;
   align-items: stretch;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 .ch-server .sv-prob {
   background: #EEF2F6;
   border: none;
   border-radius: 16px;
-  padding: 20px 26px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -209,7 +209,7 @@
 .ch-server .sv-sol {
   background: #E2F4E8;
   border-radius: 16px;
-  padding: 20px 28px;
+  padding: 22px 28px;
   display: flex;
   align-items: center;
   font-size: 20px;
@@ -327,7 +327,7 @@
 </section>
 
 <!-- 第 3 頁：後續補強與改善方向 -->
-<section class="slide" data-slide="server-future" data-notes="伺服器端後續會先補強密碼雜湊、多堂課同時點名的課程對應，以及換機重設流程；未來也會把進行中場次改存資料庫或快取，並加強點名防呆與連線穩定度。">
+<section class="slide" data-slide="server-future" data-notes="伺服器端後續補強與改善方向有兩塊：一是密碼儲存與裝置換機，會加入密碼雜湊並完善換機後的裝置重設流程；二是場次狀態與多堂課對應，會改存資料庫或快取降低重啟影響，並依課程與名單精準比對場次。">
   <h1 class="t">伺服器：後續補強與改善方向</h1>
   <div class="sub">現況補強項目與後續可改善的做法</div>
 
@@ -349,16 +349,7 @@
     <div class="sv-sol">改存資料庫或快取降低重啟影響，並依課程與名單精準比對場次</div>
   </div>
 
-  <div class="sv-row3 show">
-    <div class="sv-prob">
-      <h3>點名防呆與網路連線</h3>
-      <p>OTP 若外傳仍有代簽風險，且沒連上伺服器就無法核對名單或存紀錄</p>
-    </div>
-    <div class="sv-arr">→</div>
-    <div class="sv-sol">加強點名碼使用控管，並補強網路連線中斷時的重試與提示機制</div>
-  </div>
-
-  <div style="margin-top:10px">
+  <div style="margin-top:14px">
     <button class="btn icon" id="server-lmRe" title="重播">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8"/></svg>
     </button>
@@ -443,4 +434,3 @@
 </script>
 </body>
 </html>
-
