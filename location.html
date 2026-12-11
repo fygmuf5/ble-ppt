@@ -221,6 +221,16 @@
 }
 .ch-location .wide img { max-height: 318px; width: auto; }
 .ch-location .wide figcaption { margin-top: 4px; }
+/* 圖表合一頁：左圖右表 */
+.ch-location .merge img {
+  max-width: 100%;
+  max-height: 332px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.ch-location .merge figcaption { margin-top: 6px; }
+.ch-location .merge + .l-tbl { align-self: start; }
 
 /* 重點數字 */
 .ch-location .big-num {
@@ -438,31 +448,18 @@
   </div>
 </section>
 
-<!-- ========== 05 實驗布置 ========== -->
-<section class="slide" data-slide="location-setup" data-notes="接著看實驗。三台接收端放在 2 公尺乘 2 公尺的正方形三個角落，離地大約 1 公尺，跟手機差不多高。發送端我們選了五個測試點 A 到 E，每一點重複 12 到 16 次，總共 73 次定位。誤差的定義就是每次估出來的座標跟真實座標的直線距離。左下角補充一下延遲：每輪掃描 3 秒、間隔 2 秒，所以座標大約每 5 秒更新一次。">
-  <h1 class="t">實驗布置：五個測試點、73 次定位</h1>
-  <div class="sub">接收端固定在三個角落，只在測試點上重複量測</div>
+<!-- ========== 05 實驗布置與未套用邊界的結果（圖表合一頁） ========== -->
+<section class="slide" data-slide="location-raw" data-notes="接著看實驗：布置與結果放在同一頁。三台接收端放在 2 公尺乘 2 公尺的正方形三個角落，離地大約 1 公尺，跟手機差不多高；發送端選了五個測試點 A 到 E，每一點重複 12 到 16 次，總共 73 次定位。誤差的定義就是每次估出來的座標跟真實座標的直線距離。左圖是五個測試點的重複定位結果，× 是估計值、○ 是真實位置，E 點超出範圍的結果也保留畫出來。右表是沒有做任何處理的結果：全部 73 次平均誤差 0.78 公尺，但這個數字其實被 E 點拉高了。B、C、D 三點都在 0.3 公尺上下，A 點 0.85，E 點則是 2.43，最大還跳到 6.57 公尺，而且 12 次裡有 7 次直接跳到測試空間外面。這也是為什麼『全部』的標準差會到 1.11，比任何單一點都高，因為它同時混進了很準的點跟跳很遠的點。另外補充延遲：每輪掃描 3 秒、間隔 2 秒，所以座標大約每 5 秒更新一次。">
+  <h1 class="t">實驗布置與結果：73 次定位，平均 0.78 m</h1>
+  <div class="sub">接收端固定在 2 m × 2 m 三個角落；全部 73 次都採計，未剔除任何估計值</div>
 
-  <figure class="wide in" style="animation-delay:0s">
-    <img src="img/location-exp7.png" alt="五個測試點的重複定位結果">
-    <figcaption>圖 4-9　五個測試點的重複定位結果（× 為估計值，○ 為真實位置；E 點超出範圍的結果亦保留繪出）</figcaption>
-  </figure>
+  <div class="cols2" style="grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+    <figure class="merge in" style="animation-delay:0s;margin:0">
+      <img src="img/location-exp7.png" alt="五個測試點的重複定位結果" style="max-width:100%;max-height:332px;width:auto;height:auto">
+      <figcaption>圖 4-9　五個測試點的重複定位結果（× 為估計值，○ 為真實位置；E 點超出範圍的結果亦保留繪出）</figcaption>
+    </figure>
 
-  <div class="big-num in" style="animation-delay:.12s;margin-top:6px">
-    <div class="card"><div class="n">2 × 2 m</div><div class="d">測試範圍，接收端在三個角落</div></div>
-    <div class="card"><div class="n">5 點</div><div class="d">A ～ E，含中心與靠邊位置</div></div>
-    <div class="card"><div class="n">73 次</div><div class="d">每點重複 12～16 次，誤差 = 估計值與真實座標的直線距離</div></div>
-    <div class="card"><div class="n">≈ 5 s</div><div class="d">掃描 3 s + 間隔 2 s，約每 5 秒更新一次座標</div></div>
-  </div>
-</section>
-
-<!-- ========== 06 未套邊界 ========== -->
-<section class="slide" data-slide="location-raw" data-notes="先看沒有做任何處理的結果。全部 73 次的平均誤差是 0.78 公尺，但這個數字其實被 E 點拉高了。B、C、D 三點都在 0.3 公尺上下，A 點 0.85，E 點則是 2.43，最大還跳到 6.57 公尺，而且 12 次裡有 7 次直接跳到測試空間外面。這也是為什麼『全部』的標準差會到 1.11，比任何單一點都高，因為它同時混進了很準的點跟跳很遠的點。">
-  <h1 class="t">未套用邊界：平均 0.78 m，但被 E 點嚴重拉高</h1>
-  <div class="sub">全部 73 次都採計；B、C、D 其實相當準，問題集中在 E</div>
-
-  <div class="cols2" style="grid-template-columns:1.15fr .85fr;align-items:start">
-    <div class="card l-tbl in" style="animation-delay:0s">
+    <div class="card l-tbl in" style="animation-delay:.12s;padding:12px 14px">
       <table class="lt">
         <tr><th>測試點</th><th>次數</th><th>平均誤差</th><th>中位數</th><th>最大誤差</th><th>標準差</th></tr>
         <tr><td>A</td><td>16</td><td>0.85</td><td>0.80</td><td>1.26</td><td>0.20</td></tr>
@@ -473,17 +470,6 @@
         <tr class="total"><td>全部</td><td>73</td><td>0.78</td><td>0.38</td><td>6.57</td><td>1.11</td></tr>
       </table>
       <div class="where" style="font-size:14px">單位：公尺。未剔除任何一次，E 點跳出空間的估計值也一併計入。</div>
-    </div>
-
-    <div>
-      <div class="big-num in" style="animation-delay:.1s;flex-direction:column">
-        <div class="card"><div class="n bad">0.78 m</div><div class="d">全部 73 次平均誤差</div></div>
-        <div class="card"><div class="n bad">2.43 m</div><div class="d">E 點平均，最大 6.57 m</div></div>
-      </div>
-      <div class="l-note in" style="animation-delay:.18s">
-        <b>為什麼「全部」標準差 1.11 反而最高？</b><br>
-        E 點 12 次有 <b>7 次跳出測試空間</b>（x 達 3.92、5.57 m），把整體變異一起拉大。
-      </div>
     </div>
   </div>
 </section>
